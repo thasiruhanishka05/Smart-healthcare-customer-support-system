@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Request Detail</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="app">
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">H</div>
+            <div class="brand-text">
+                <div class="name">Help Desk</div>
+            </div>
+        </div>
+
+        <nav class="nav">
+            <span class="nav-label">MAIN</span>
+            <a href="#"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="8.5" y="1.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="1.5" y="8.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="8.5" y="8.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.3"/></svg>Dashboard</a>
+            <a href="index.html" class="active"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 3.5A1.5 1.5 0 0 1 3.5 2H8l2 2h2.5A1.5 1.5 0 0 1 14 5.5v7A1.5 1.5 0 0 1 12.5 14h-9A1.5 1.5 0 0 1 2 12.5v-9Z" stroke="currentColor" stroke-width="1.3"/></svg>Service Requests</a>
+            <a href="#"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.2" stroke="currentColor" stroke-width="1.3"/><path d="M2 6h12M5.5 1.5v2M10.5 1.5v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Appointments</a>
+            <a href="#"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 2h6l3 3v8.5A1.5 1.5 0 0 1 11.5 15h-7A1.5 1.5 0 0 1 3 13.5v-10A1.5 1.5 0 0 1 4 2Z" stroke="currentColor" stroke-width="1.3"/><path d="M6 8h4M6 11h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Medical Records</a>
+            <a href="#"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.3"/><path d="M8 11v.01M8 5.3a1.7 1.7 0 1 1 1.1 3c-.6.4-1.1.8-1.1 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Support</a>
+        </nav>
+
+        <div class="sidebar-foot">
+            <a href="#" class="settings-link">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.8v1.5M8 12.7v1.5M14.2 8h-1.5M3.3 8H1.8M12.3 3.7l-1.1 1.1M4.8 11.2l-1.1 1.1M12.3 12.3l-1.1-1.1M4.8 4.8 3.7 3.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                Settings
+            </a>
+            <a href="javascript:void(0)" id="sidebarLogoutLink" class="settings-link" style="color:#F5C6CB; margin-top:2px;">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M10 11l3-3-3-3M13 8H5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Sign Out
+            </a>
+            <div class="profile-card">
+                <div class="avatar">SJ</div>
+                <div class="who">
+                    <div class="n">Sarah Jenkins</div>
+                    <div class="r">Patient</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ============ MAIN ============ -->
+    <div>
+        <header class="topbar">
+            <div class="search">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.4"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                <input type="text" placeholder="Search patient records, requests, or appointments…" />
+            </div>
+            <div class="topbar-right">
+                <div class="user-profile-badge" style="display:flex; align-items:center; gap:10px; background:var(--surface); padding:5px 12px; border-radius:var(--radius-md); border:1px solid var(--line);">
+                    <div class="topbar-avatar" style="width:28px; height:28px; font-size:12px;">SJ</div>
+                    <div style="line-height:1.2;">
+                        <div id="topbarUserName" style="font-size:13px; font-weight:700; color:var(--ink);">Sarah Jenkins</div>
+                        <div id="topbarUserRole" style="font-size:11px; font-weight:600; color:var(--teal);">Patient</div>
+                    </div>
+                </div>
+                <button class="btn btn-ghost" id="logoutBtn" style="padding:6px 12px; font-size:12.5px; border:1px solid var(--line); color:var(--brick); display:inline-flex; align-items:center; gap:6px;">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M10 11l3-3-3-3M13 8H5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Sign Out
+                </button>
+            </div>
+        </header>
+
+        <main class="content">
+
+            <a href="index.html" class="back-link">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M10 13 5 8l5-5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Back to Service Requests
+            </a>
+
+            <div class="page-head" style="align-items:flex-start;">
+                <div>
+                    <div class="detail-title">
+                        <h1 id="reqTitle">Loading…</h1>
+                        <span class="dept-pill" id="reqDept">&nbsp;</span>
+                    </div>
+                    <p class="detail-sub" id="reqSubject">&nbsp;</p>
+                </div>
+                <button class="btn btn-ghost" onclick="window.print()">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M4 3.5h6l2 2v7A1.5 1.5 0 0 1 10.5 14h-5A1.5 1.5 0 0 1 4 12.5v-9Z" stroke="currentColor" stroke-width="1.3"/><path d="M6 7h4M6 9.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                    Print Record
+                </button>
+            </div>
+
+            <div class="grid-2col">
+
+                <!-- LEFT column -->
+                <div>
+                    <div class="panel">
+                        <div class="panel-head"><h2>Request Progress</h2></div>
+                        <div class="tracker">
+                            <div class="tstep upcoming">
+                                <div class="connector"></div>
+                                <div class="node">1</div>
+                                <div class="t-label">Submitted</div>
+                                <div class="t-time" id="tTimeSubmitted">&nbsp;</div>
+                            </div>
+                            <div class="tstep upcoming">
+                                <div class="connector"></div>
+                                <div class="node">2</div>
+                                <div class="t-label">Assigned</div>
+                                <div class="t-time" id="tTimeAssigned">&nbsp;</div>
+                            </div>
+                            <div class="tstep upcoming">
+                                <div class="connector"></div>
+                                <div class="node">3</div>
+                                <div class="t-label">In Progress</div>
+                                <div class="t-time" id="tTimeProgress">&nbsp;</div>
+                            </div>
+                            <div class="tstep upcoming">
+                                <div class="connector"></div>
+                                <div class="node">4</div>
+                                <div class="t-label">Resolved</div>
+                                <div class="t-time" id="tTimeResolved">&nbsp;</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-head"><h2>Original Description</h2></div>
+                        <div class="orig-desc" id="reqDesc">Loading…</div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-head"><h2>Updates &amp; Notes</h2></div>
+                        <div id="messagesList" style="margin-bottom:12px;"></div>
+                        <div class="reply-box" style="margin-top:8px;">
+                            <textarea id="replyInput" placeholder="Type a clinical note, internal reply, or patient update here…"></textarea>
+                            <div class="reply-actions">
+                                <button class="btn btn-ghost" type="button" id="reopenBtn">Reopen Request</button>
+                                <button class="btn btn-primary" type="button" id="sendReplyBtn">
+                                    Send Update
+                                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT column -->
+                <div>
+                    <div class="panel">
+                        <div class="panel-head"><h2>Request Details</h2></div>
+                        <div class="dl">
+                            <div class="item">
+                                <div class="k">Priority</div>
+                                <div class="v" id="dPriority">—</div>
+                            </div>
+                            <div class="item">
+                                <div class="k">Status</div>
+                                <div class="v" id="dStatus">—</div>
+                            </div>
+                            <div class="item">
+                                <div class="k">Category</div>
+                                <div class="v" id="dCategory">—</div>
+                            </div>
+                            <div class="item">
+                                <div class="k">Department</div>
+                                <div class="v" id="dDepartment">—</div>
+                            </div>
+                            <div class="item">
+                                <div class="k">Assigned To</div>
+                                <div class="v" id="dAssigned">—</div>
+                            </div>
+                            <div class="item">
+                                <div class="k">Patient</div>
+                                <div class="v" id="dPatient">—</div>
+                            </div>
+                            <div class="item">
+                                <div class="k">Created</div>
+                                <div class="v" id="dCreated">—</div>
+                            </div>
+                            <div class="item">
+                                <div class="k">Last Updated</div>
+                                <div class="v" id="dUpdated">—</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel" id="quickActionsPanel">
+                        <div class="panel-head"><h2>Quick Actions</h2></div>
+                        
+                        <!-- Staff-only action controls -->
+                        <div id="staffActions" style="display:flex; flex-direction:column; gap:12px;">
+                            <div>
+                                <label style="font-size:12px; font-weight:600; color:var(--ink-soft); display:block; margin-bottom:5px;">Workflow Status</label>
+                                <select id="changeStatusSelect" style="width:100%; padding:8px; border-radius:var(--radius-sm); border:1px solid var(--line); font-size:13px;">
+                                    <option value="">Update Status…</option>
+                                    <option value="Submitted">1. Submitted</option>
+                                    <option value="Assigned">2. Assigned</option>
+                                    <option value="In Progress">3. In Progress</option>
+                                    <option value="Under Review">4. Under Review</option>
+                                    <option value="Resolved">5. Resolved</option>
+                                    <option value="Closed">6. Closed</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size:12px; font-weight:600; color:var(--ink-soft); display:block; margin-bottom:5px;">Assign Staff</label>
+                                <select id="assignStaffSelect" style="width:100%; padding:8px; border-radius:var(--radius-sm); border:1px solid var(--line); font-size:13px;">
+                                    <option value="">Assign to Staff…</option>
+                                    <option value="1">Dr. J. Smith (Support Officer)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size:12px; font-weight:600; color:var(--ink-soft); display:block; margin-bottom:5px;">Change Priority</label>
+                                <select id="changePrioritySelect" style="width:100%; padding:8px; border-radius:var(--radius-sm); border:1px solid var(--line); font-size:13px;">
+                                    <option value="">Update Priority…</option>
+                                    <option value="1">Low</option>
+                                    <option value="2">Medium</option>
+                                    <option value="3">High</option>
+                                    <option value="4">Urgent</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Patient action controls -->
+                        <div id="patientActions" style="display:none; flex-direction:column; gap:10px;">
+                            <div style="font-size:12px; color:var(--muted); background:var(--paper); padding:10px; border-radius:var(--radius-sm); border:1px solid var(--line);">
+                                <strong>Patient Notice:</strong> Workflow status and staff assignment are handled by healthcare officers. You can update details or delete your active request below.
+                            </div>
+                            <button class="btn btn-ghost btn-block" type="button" id="editRequestBtn" style="justify-content:center;">
+                                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M11.5 2.5a1.4 1.4 0 0 1 2 2L5 13H2.5V10.5L11.5 2.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+                                Edit Request Details
+                            </button>
+                            <button class="btn btn-block" type="button" id="deleteRequestBtn" style="justify-content:center; background:#FFF0EE; color:var(--brick); border:1px solid #F5C6CB;">
+                                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 4.5h10M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M4.5 4.5 5.2 13a1.5 1.5 0 0 0 1.5 1.4h2.6a1.5 1.5 0 0 0 1.5-1.4l.7-8.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                                Delete Request
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-head">
+                            <h2>Attached Files</h2>
+                            <button class="icon-btn" id="uploadFileTriggerBtn" style="width:28px;height:28px;" aria-label="Add file" title="Upload Document">
+                                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                            </button>
+                            <input type="file" id="attachFileInput" style="display:none;" />
+                        </div>
+                        <div id="attachedFilesContainer">
+                            <div class="attach" style="color:var(--muted);">No attachments uploaded for this case.</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- ============ EDIT REQUEST MODAL ============ -->
+<div id="editModalOverlay" style="display:none; position:fixed; inset:0; background:rgba(23,39,42,0.6); z-index:100; align-items:center; justify-content:center;">
+    <div class="panel" style="width:90%; max-width:540px; max-height:90vh; overflow-y:auto; box-shadow:0 10px 25px rgba(0,0,0,0.2);">
+        <div class="panel-head">
+            <h2>Edit Request Details</h2>
+            <button class="icon-btn" id="closeEditModalBtn" style="width:28px;height:28px;">&times;</button>
+        </div>
+        <form id="editRequestForm">
+            <div class="field">
+                <label for="editSubject">Subject</label>
+                <input id="editSubject" type="text" required />
+            </div>
+            <div class="field">
+                <label for="editCategory">Category</label>
+                <select id="editCategory" required>
+                    <option>Clinical Scheduling</option>
+                    <option>Billing &amp; Insurance</option>
+                    <option>Medical Records Release</option>
+                    <option>IT &amp; Portal Access</option>
+                    <option>General Inquiry</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="editDesc">Description</label>
+                <textarea id="editDesc" required style="min-height:90px;"></textarea>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="editPriority">Priority</label>
+                    <select id="editPriority" required>
+                        <option>Low</option>
+                        <option>Medium</option>
+                        <option>High</option>
+                        <option>Urgent</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="editDepartment">Department</label>
+                    <select id="editDepartment">
+                        <option>Clinical Staff</option>
+                        <option>Administration</option>
+                        <option>Billing</option>
+                        <option>IT Support</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+                <button type="button" class="btn btn-ghost" id="cancelEditBtn">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="saveEditBtn">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="api.js"></script>
+<script src="detail.js"></script>
+</body>
+</html>
