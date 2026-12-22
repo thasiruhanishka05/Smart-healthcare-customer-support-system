@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In · MedCare Healthcare Support</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- Brand photo panel -->
+    <div class="brand">
+      <div class="brand-top">
+        <a href="index.html" class="brand-mark">
+          <span class="logo-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          MedCare Support
+        </a>
+        <a href="index.html" class="back-home-link">← Back to Home</a>
+      </div>
+
+      <div class="brand-body">
+        <span class="brand-pill">Healthcare Customer Support Portal</span>
+        <h1>Your Health Matters.<br>We Are Here to Help.</h1>
+        <p>Sign in to submit support requests, track your cases in real time, communicate with healthcare staff, and manage your appointments securely.</p>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat"><b>24/7</b><span>Support Coverage</span></div>
+        <div class="stat"><b>Live</b><span>Case Tracking</span></div>
+        <div class="stat"><b>Secure</b><span>Health Records</span></div>
+      </div>
+    </div>
+
+    <!-- Form panel -->
+    <div class="panel">
+      <div class="mobile-brand-bar">
+        <a href="index.html" class="brand-mark">
+          <span class="logo-box" style="width:32px;height:32px;border-radius:8px;background:#16AFC0;color:#fff;display:inline-flex;align-items:center;justify-content:center;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          MedCare
+        </a>
+        <a href="index.html" class="back-link-dark">← Back to Home</a>
+      </div>
+
+      <div class="card">
+        <div class="tabs">
+          <a href="login.html" class="active">Sign in</a>
+          <a href="patient-signup.html">Patient Sign Up</a>
+          <a href="staff-signup.html">Staff Sign Up</a>
+        </div>
+
+        <h2>Welcome back</h2>
+        <p class="lede">Sign in to access your healthcare support workspace.</p>
+
+        <div id="login-error-banner" style="display:none; padding:12px 15px; border-radius:10px; margin-bottom:16px; font-size:13.5px; line-height:1.5; border:1px solid #FECACA; background:#FEF2F2; color:#B91C1C;"></div>
+
+        <form id="login-form">
+          <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" type="email" placeholder="you@medcare.health" autocomplete="email" required>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="input-shell">
+              <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+              <button type="button" class="toggle-vis" onclick="togglePassword('password', this)">Show</button>
+            </div>
+          </div>
+
+          <div class="row-between">
+            <label class="checkline">
+              <input type="checkbox"> Keep me signed in
+            </label>
+            <a href="knowledge.html">Need help?</a>
+          </div>
+
+          <button type="submit" class="btn-primary">Sign in</button>
+        </form>
+
+        <p class="switch-line">New to MedCare Support?<br><a href="patient-signup.html">Register as Patient</a> &nbsp;|&nbsp; <a href="staff-signup.html">Register as Staff</a></p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function togglePassword(id, btn) {
+      const input = document.getElementById(id);
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      btn.textContent = isHidden ? 'Hide' : 'Show';
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Signing in...';
+      const errBanner = document.getElementById('login-error-banner');
+      errBanner.style.display = 'none';
+
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        let data = {};
+        try {
+          data = await response.json();
+        } catch (err) {
+          data = { message: 'Server response parsing error (' + response.status + ')' };
+        }
+
+        if (response.ok) {
+          const fullName = `${data.firstName || ''} ${data.lastName || ''}`.trim() || 'User';
+          localStorage.setItem('userToken', data.userId);
+          localStorage.setItem('userRole', data.role);
+          localStorage.setItem('userName', fullName);
+          localStorage.setItem('healthcare_user_id', String(data.userId));
+          localStorage.setItem('healthcare_auth_user', JSON.stringify(data));
+          
+          if (data.role === 'ADMIN') {
+            window.location.href = 'admin-dashboard.html';
+          } else if (data.role === 'PATIENT') {
+            window.location.href = 'user-dashboard.html';
+          } else {
+            window.location.href = 'staff-dashboard.html';
+          }
+        } else {
+          const msg = data.message || data.error || 'Invalid credentials';
+          const isPending = /waiting for admin approval/i.test(msg);
+          errBanner.style.display = 'block';
+          errBanner.style.background = isPending ? '#FFFBEB' : '#FEF2F2';
+          errBanner.style.borderColor = isPending ? '#FDE68A' : '#FECACA';
+          errBanner.style.color = isPending ? '#92400E' : '#B91C1C';
+          errBanner.textContent = msg;
+        }
+      } catch (error) {
+        console.error('Error during sign in:', error);
+        errBanner.style.display = 'block';
+        errBanner.style.background = '#FEF2F2';
+        errBanner.style.borderColor = '#FECACA';
+        errBanner.style.color = '#B91C1C';
+        errBanner.textContent = 'Could not connect to the backend server. Please make sure the Spring Boot backend is running.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Sign in';
+      }
+    });
+  </script>
+</body>
+</html>

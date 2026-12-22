@@ -30,8 +30,6 @@ public class TicketDTO {
     private Integer assignedStaffId;    // nullable
     private String assignedStaffName;   // nullable
 
-    private Boolean isDeleted;
-
     private java.util.List<TicketUpdateDTO> updates;
     private java.util.List<TicketAttachmentDTO> attachments;
 

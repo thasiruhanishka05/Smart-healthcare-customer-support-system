@@ -78,18 +78,17 @@ function getStoredUser() {
 function getCurrentUser() {
     const user = getStoredUser();
     if (user) return user;
-    // Fallback patient object for initial or unauthenticated view
     return {
-        id: 5,
-        userId: 5,
-        patientId: 5,
-        name: "Sarah Jenkins",
-        firstName: "Sarah",
-        lastName: "Jenkins",
-        email: "sarah.jenkins@smarthealth.com",
-        role: "PATIENT",
-        roleDisplay: "Patient",
-        avatar: "SJ"
+        id: null,
+        userId: null,
+        patientId: null,
+        name: "Guest",
+        firstName: "",
+        lastName: "",
+        email: "",
+        role: "",
+        roleDisplay: "Guest",
+        avatar: "G"
     };
 }
 
@@ -129,12 +128,14 @@ function getAuthHeaders(extra = {}) {
     const user = getCurrentUser();
     const token = localStorage.getItem("userToken");
     const storedId = localStorage.getItem("healthcare_user_id") || localStorage.getItem("userId") || token || (user ? (user.id || user.userId) : null);
-    return {
+    const headers = {
         Accept: "application/json",
-        "X-User-Id": (storedId || (user ? (user.id || user.userId) : "5")).toString(),
-        ...(token ? { "Authorization": `Bearer ${token}` } : (user && user.token ? { "Authorization": `Bearer ${user.token}` } : {})),
         ...extra
     };
+    if (storedId) headers["X-User-Id"] = storedId.toString();
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+    else if (user && user.token) headers["Authorization"] = `Bearer ${user.token}`;
+    return headers;
 }
 
 const Api = {
@@ -235,6 +236,15 @@ const Api = {
         });
         if (!res.ok) throw new Error(await parseError(res, `Failed to download payment slip`));
         return res.blob();
+    },
+
+    async deleteAppointment(appointmentId) {
+        const res = await fetch(`${API_ORIGIN}/api/appointments/${appointmentId}`, {
+            method: "DELETE",
+            headers: getAuthHeaders()
+        });
+        if (!res.ok) throw new Error(await parseError(res, `Failed to delete appointment (${res.status})`));
+        return true;
     },
 
     async setCategory(ticketId, categoryId) {
@@ -646,4 +656,12 @@ function renderActiveUserUI() {
     if (topNameEl) topNameEl.textContent = user.name;
     const topRoleEl = document.getElementById("topbarUserRole");
     if (topRoleEl) topRoleEl.textContent = user.roleDisplay;
+
+    // Route role-aware dashboard links to the right portal
+    let dashTarget = "user-dashboard.html";
+    if (user.role === "ADMIN") dashTarget = "admin-dashboard.html";
+    else if (user.role !== "PATIENT") dashTarget = "staff-dashboard.html";
+    document.querySelectorAll(".role-dash-link").forEach(a => {
+        a.setAttribute("href", dashTarget);
+    });
 }

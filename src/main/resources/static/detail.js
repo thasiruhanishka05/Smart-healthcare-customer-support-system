@@ -39,11 +39,28 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     loadTicket(ticketId);
+    loadAssignableStaff();
 
     // Reopen action
     const reopenBtn = document.getElementById("reopenBtn");
     if (reopenBtn) {
         reopenBtn.addEventListener("click", () => reopen(ticketId));
+    }
+
+    async function loadAssignableStaff() {
+        const assignSelect = document.getElementById("assignStaffSelect");
+        if (!assignSelect || !Api.isCurrentStaff()) return;
+        try {
+            const staffList = await Api.getStaffList();
+            assignSelect.innerHTML = '<option value="">Assign to Staff…</option>';
+            staffList.forEach(s => {
+                const name = `${s.firstName || ''} ${s.lastName || ''}`.trim() || s.email;
+                const opt = document.createElement("option");
+                opt.value = s.userId;
+                opt.textContent = `${name}${s.jobPosition ? ' (' + s.jobPosition + ')' : ''}`;
+                assignSelect.appendChild(opt);
+            });
+        } catch (_) {}
     }
 
     // Status change (Staff only)

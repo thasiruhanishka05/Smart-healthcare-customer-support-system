@@ -255,7 +255,8 @@ public class TicketController {
     public ResponseEntity<TicketUpdateDTO> addNote(
             @PathVariable Integer ticketId,
             @RequestBody Map<String, Object> payload,
-            @RequestHeader(value = "X-User-Id", required = false) Integer currentUserId) {
+
+               @RequestHeader(value = "X-User-Id", required = false) Integer currentUserId) {
         String message = (String) payload.get("message");
         Boolean isInternal = payload.get("isInternal") instanceof Boolean ? (Boolean) payload.get("isInternal") : false;
         TicketUpdateDTO note = ticketService.addNote(ticketId, message, isInternal != null && isInternal, currentUserId);

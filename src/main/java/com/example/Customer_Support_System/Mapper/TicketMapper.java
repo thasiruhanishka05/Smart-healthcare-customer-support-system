@@ -52,8 +52,6 @@ public class TicketMapper {
             dto.setAssignedStaffName(fullName.isEmpty() ? null : fullName);
         }
 
-        dto.setIsDeleted(ticket.getIsDeleted());
-
         if (ticket.getUpdates() != null) {
             java.util.List<com.example.Customer_Support_System.dto.TicketUpdateDTO> updateDTOs = ticket.getUpdates().stream()
                     .map(u -> new com.example.Customer_Support_System.dto.TicketUpdateDTO(

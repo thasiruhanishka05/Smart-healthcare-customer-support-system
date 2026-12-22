@@ -15,9 +15,10 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
-@Service
+@Service // Singleton Pattern
 @Transactional
 public class TicketServiceImpl implements TicketService {
 
@@ -33,6 +34,12 @@ public class TicketServiceImpl implements TicketService {
     private final StaffRepository staffRepository;
     private final TicketMapper ticketMapper;
     private final NotificationService notificationService;
+    private final ConversationRepository conversationRepository;
+    private final AppointmentRepository appointmentRepository;
+    private final FeedbackRepository feedbackRepository;
+    private final FeedbackCommentRepository feedbackCommentRepository;
+    private final ServiceRequestRepository serviceRequestRepository;
+    private final PatientReportRepository patientReportRepository;
 
     public TicketServiceImpl(TicketRepository ticketRepository,
                              TicketCategoryRepository categoryRepository,
@@ -45,7 +52,13 @@ public class TicketServiceImpl implements TicketService {
                              TicketAttachmentRepository attachmentRepository,
                              StaffRepository staffRepository,
                              TicketMapper ticketMapper,
-                             NotificationService notificationService) {
+                             NotificationService notificationService,
+                             ConversationRepository conversationRepository,
+                             AppointmentRepository appointmentRepository,
+                             FeedbackRepository feedbackRepository,
+                             FeedbackCommentRepository feedbackCommentRepository,
+                             ServiceRequestRepository serviceRequestRepository,
+                             PatientReportRepository patientReportRepository) {
         this.ticketRepository = ticketRepository;
         this.categoryRepository = categoryRepository;
         this.priorityRepository = priorityRepository;
@@ -58,11 +71,16 @@ public class TicketServiceImpl implements TicketService {
         this.staffRepository = staffRepository;
         this.ticketMapper = ticketMapper;
         this.notificationService = notificationService;
+        this.conversationRepository = conversationRepository;
+        this.appointmentRepository = appointmentRepository;
+        this.feedbackRepository = feedbackRepository;
+        this.feedbackCommentRepository = feedbackCommentRepository;
+        this.serviceRequestRepository = serviceRequestRepository;
+        this.patientReportRepository = patientReportRepository;
     }
 
-    // ==========================================
+
     // CREATE REQUEST
-    // ==========================================
 
     @Override
     public TicketDTO createCase(TicketDTO ticketDTO) {
@@ -106,7 +124,6 @@ public class TicketServiceImpl implements TicketService {
         Ticket ticket = new Ticket();
         ticket.setSubject(ticketDTO.getSubject().trim());
         ticket.setDescription(ticketDTO.getDescription().trim());
-        ticket.setIsDeleted(false);
 
         // 1. Resolve Patient
         Patient patient = resolveOrCreatePatient(ticketDTO.getPatientId());
@@ -183,7 +200,6 @@ public class TicketServiceImpl implements TicketService {
     @Transactional(readOnly = true)
     public TicketDTO getTicketById(Integer ticketId, Integer currentUserId) {
         Ticket ticket = ticketRepository.findById(ticketId)
-                .filter(t -> !Boolean.TRUE.equals(t.getIsDeleted()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found with id: " + ticketId));
 
         User currentUser = resolveCurrentUser(currentUserId);
@@ -215,7 +231,7 @@ public class TicketServiceImpl implements TicketService {
             }
         }
 
-        return ticketRepository.findByPatient_PatientIdAndIsDeletedFalse(patientId).stream()
+        return ticketRepository.findByPatient_PatientId(patientId).stream()
                 .map(ticketMapper::toDTO)
                 .collect(Collectors.toList());
     }
@@ -236,7 +252,7 @@ public class TicketServiceImpl implements TicketService {
         if (currentUser != null) {
             if (isPatient(currentUser)) {
                 // A patient calling getAllTickets only sees their own requests
-                return ticketRepository.findByPatient_PatientIdAndIsDeletedFalse(currentUser.getUserId()).stream()
+                return ticketRepository.findByPatient_PatientId(currentUser.getUserId()).stream()
                         .map(ticketMapper::toDTO)
                         .collect(Collectors.toList());
             } else if (isStaff(currentUser)) {
@@ -245,7 +261,7 @@ public class TicketServiceImpl implements TicketService {
                 Staff staffInfo = staffRepository.findById(staffId).orElse(null);
                 Integer deptId = (staffInfo != null && staffInfo.getDepartment() != null) ? staffInfo.getDepartment().getDepartmentId() : null;
                 
-                return ticketRepository.findAllByIsDeletedFalse(Sort.by(Sort.Direction.DESC, "ticketId")).stream()
+                return ticketRepository.findAll(Sort.by(Sort.Direction.DESC, "ticketId")).stream()
                         .filter(t -> deptId == null ||
                                      (t.getAssignedStaff() != null && t.getAssignedStaff().getUserId().equals(staffId)) ||
                                      (t.getDepartment() != null && t.getDepartment().getDepartmentId().equals(deptId)))
@@ -255,7 +271,7 @@ public class TicketServiceImpl implements TicketService {
         }
 
         // Admin sees all
-        return ticketRepository.findAllByIsDeletedFalse(Sort.by(Sort.Direction.DESC, "ticketId")).stream()
+        return ticketRepository.findAll(Sort.by(Sort.Direction.DESC, "ticketId")).stream()
                 .map(ticketMapper::toDTO)
                 .collect(Collectors.toList());
     }
@@ -265,7 +281,6 @@ public class TicketServiceImpl implements TicketService {
     @Override
     public TicketDTO updateCase(Integer ticketId, TicketDTO ticketDTO, Integer currentUserId) {
         Ticket ticket = ticketRepository.findById(ticketId)
-                .filter(t -> !Boolean.TRUE.equals(t.getIsDeleted()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found with id: " + ticketId));
 
         User currentUser = resolveCurrentUser(currentUserId);
@@ -326,11 +341,10 @@ public class TicketServiceImpl implements TicketService {
     }
 
 
-    // DELETE CASE (Soft-delete)
+    // DELETE CASE (Hard-delete)
     @Override
     public void deleteCase(Integer ticketId, Integer currentUserId) {
         Ticket ticket = ticketRepository.findById(ticketId)
-                .filter(t -> !Boolean.TRUE.equals(t.getIsDeleted()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found with id: " + ticketId));
 
         User currentUser = resolveCurrentUser(currentUserId);
@@ -352,13 +366,73 @@ public class TicketServiceImpl implements TicketService {
             }
         }
 
-        ticket.setIsDeleted(true);
-        ticket.setUpdatedAt(LocalDateTime.now());
-        ticketRepository.save(ticket);
+        // 1. Delete physical files from disk for all attachments safely
+        if (ticket.getAttachments() != null) {
+            java.nio.file.Path baseDir = java.nio.file.Paths.get("uploads/attachments").toAbsolutePath().normalize();
+            for (TicketAttachment att : ticket.getAttachments()) {
+                if (att.getFileName() != null) {
+                    String sanitized = att.getFileName().replaceAll("[^a-zA-Z0-9._-]", "_");
+                    java.nio.file.Path specificPath = baseDir.resolve("TKT_" + ticketId + "_" + att.getAttachmentId() + "_" + sanitized).normalize();
+                    java.nio.file.Path directPath = baseDir.resolve(sanitized).normalize();
+                    try {
+                        if (specificPath.startsWith(baseDir)) {
+                            java.nio.file.Files.deleteIfExists(specificPath);
+                        }
+                        if (directPath.startsWith(baseDir)) {
+                            java.nio.file.Files.deleteIfExists(directPath);
+                        }
+                    } catch (Exception ignored) {}
+                }
+            }
+        }
 
-        String authorName = (currentUser != null) ? (currentUser.getFirstName() + " " + currentUser.getLastName()).trim() : "User";
-        String authorRole = (currentUser != null) ? currentUser.getRole().name() : "PATIENT";
-        recordUpdate(ticket, currentUser, authorName, authorRole, "SYSTEM", "Request deleted (soft-delete).");
+        // 2. Unlink any conversation linking to this ticket
+        List<Conversation> linkedConversations = conversationRepository.findByLinkedTicketId(ticketId);
+        if (linkedConversations != null) {
+            for (Conversation conv : linkedConversations) {
+                conv.setLinkedTicket(null);
+                conversationRepository.save(conv);
+            }
+        }
+
+        // 3. Unlink any appointment linking to this ticket
+        List<Appointment> linkedAppointments = appointmentRepository.findByLinkedTicket_TicketId(ticketId);
+        if (linkedAppointments != null) {
+            for (Appointment appt : linkedAppointments) {
+                appt.setLinkedTicket(null);
+                appointmentRepository.save(appt);
+            }
+        }
+
+        // 4. Handle Feedback & FeedbackComments and mirrored ServiceRequest
+        Long reqId = ticketId.longValue();
+        Optional<Feedback> feedbackOpt = feedbackRepository.findByServiceRequest_Id(reqId);
+        if (feedbackOpt.isPresent()) {
+            Feedback fb = feedbackOpt.get();
+            List<FeedbackComment> comments = feedbackCommentRepository.findByFeedback_IdOrderByCreatedAtAsc(fb.getId());
+            if (comments != null && !comments.isEmpty()) {
+                feedbackCommentRepository.deleteAll(comments);
+            }
+            feedbackRepository.delete(fb);
+        }
+
+        // 5. Unlink patient reports pointing to mirrored service request if any
+        List<PatientReport> reports = patientReportRepository.findByServiceRequest_Id(reqId);
+        if (reports != null) {
+            for (PatientReport r : reports) {
+                r.setServiceRequest(null);
+                patientReportRepository.save(r);
+            }
+        }
+
+        // 6. Delete mirrored ServiceRequest row if present
+        if (serviceRequestRepository.existsById(reqId)) {
+            serviceRequestRepository.deleteById(reqId);
+        }
+
+        // 7. Hard-delete the ticket itself (JPA cascades updates, attachments, internal notes, satisfaction feedback)
+        ticketRepository.delete(ticket);
+        ticketRepository.flush();
     }
 
 
@@ -371,7 +445,6 @@ public class TicketServiceImpl implements TicketService {
     @Override
     public TicketDTO categorizeCase(Integer ticketId, Integer categoryId, Integer currentUserId) {
         Ticket ticket = ticketRepository.findById(ticketId)
-                .filter(t -> !Boolean.TRUE.equals(t.getIsDeleted()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found with id: " + ticketId));
         TicketCategory category = categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found with id: " + categoryId));
@@ -395,7 +468,6 @@ public class TicketServiceImpl implements TicketService {
     @Override
     public TicketDTO setPriority(Integer ticketId, Integer priorityId, Integer currentUserId) {
         Ticket ticket = ticketRepository.findById(ticketId)
-                .filter(t -> !Boolean.TRUE.equals(t.getIsDeleted()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found with id: " + ticketId));
         TicketPriority priority = priorityRepository.findById(priorityId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Priority not found with id: " + priorityId));
@@ -428,7 +500,6 @@ public class TicketServiceImpl implements TicketService {
     @Override
     public TicketDTO updateStatus(Integer ticketId, Integer statusId, String statusName, Integer currentUserId) {
         Ticket ticket = ticketRepository.findById(ticketId)
-                .filter(t -> !Boolean.TRUE.equals(t.getIsDeleted()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found with id: " + ticketId));
 
         TicketStatus newStatus = null;
@@ -513,7 +584,6 @@ public class TicketServiceImpl implements TicketService {
     @Override
     public TicketDTO resolveTicket(Integer ticketId, String resolution, Integer currentUserId) {
         Ticket ticket = ticketRepository.findById(ticketId)
-                .filter(t -> !Boolean.TRUE.equals(t.getIsDeleted()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found with id: " + ticketId));
 
         User currentUser = resolveCurrentUser(currentUserId);
@@ -556,7 +626,6 @@ public class TicketServiceImpl implements TicketService {
     @Override
     public TicketDTO assignStaff(Integer ticketId, Integer staffId, Integer currentUserId) {
         Ticket ticket = ticketRepository.findById(ticketId)
-                .filter(t -> !Boolean.TRUE.equals(t.getIsDeleted()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found with id: " + ticketId));
 
         User currentUser = resolveCurrentUser(currentUserId);
@@ -605,7 +674,6 @@ public class TicketServiceImpl implements TicketService {
     @Override
     public TicketDTO escalateCase(Integer ticketId, Integer escalatedToUserId, String reason, Integer currentUserId) {
         Ticket ticket = ticketRepository.findById(ticketId)
-                .filter(t -> !Boolean.TRUE.equals(t.getIsDeleted()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found with id: " + ticketId));
         User staff = userRepository.findById(escalatedToUserId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Staff user not found with id: " + escalatedToUserId));
@@ -653,7 +721,6 @@ public class TicketServiceImpl implements TicketService {
     @Override
     public TicketDTO reopenCase(Integer ticketId, Integer currentUserId) {
         Ticket ticket = ticketRepository.findById(ticketId)
-                .filter(t -> !Boolean.TRUE.equals(t.getIsDeleted()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found with id: " + ticketId));
 
         User currentUser = resolveCurrentUser(currentUserId);
@@ -705,7 +772,6 @@ public class TicketServiceImpl implements TicketService {
         }
 
         Ticket ticket = ticketRepository.findById(ticketId)
-                .filter(t -> !Boolean.TRUE.equals(t.getIsDeleted()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found with id: " + ticketId));
 
         User currentUser = resolveCurrentUser(currentUserId);
@@ -743,7 +809,6 @@ public class TicketServiceImpl implements TicketService {
     @Override
     public TicketAttachmentDTO addAttachment(Integer ticketId, String fileName, String fileType, Long fileSize, String uploadedBy, Integer currentUserId) {
         Ticket ticket = ticketRepository.findById(ticketId)
-                .filter(t -> !Boolean.TRUE.equals(t.getIsDeleted()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found with id: " + ticketId));
 
         User currentUser = resolveCurrentUser(currentUserId);
@@ -780,7 +845,6 @@ public class TicketServiceImpl implements TicketService {
     @Transactional(readOnly = true)
     public TicketAttachment getAttachmentMetadata(Integer ticketId, Integer attachmentId, Integer currentUserId) {
         Ticket ticket = ticketRepository.findById(ticketId)
-                .filter(t -> !Boolean.TRUE.equals(t.getIsDeleted()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found with id: " + ticketId));
 
         TicketAttachment attachment = attachmentRepository.findById(attachmentId)

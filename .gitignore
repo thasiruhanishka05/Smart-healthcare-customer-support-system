@@ -31,3 +31,28 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Local configuration
+application-local.properties
+application-prod.properties
+
+# Uploaded files
+/uploads/
+
+# Logs
+*.log
+
+.env
+.env.*
+!.env.example
+
+*.log
+target/
+uploads/
+# Local database seed data
+/src/main/resources/seed-dummy-data.sql

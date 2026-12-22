@@ -58,10 +58,6 @@ public class Ticket {
     @JoinColumn(name = "assigned_staff_id")
     private User assignedStaff;
 
-    // ---- Soft delete flag ----
-    @Column(name = "is_deleted", nullable = false)
-    private Boolean isDeleted = false;
-
     // ---- Auditing / Notes / Updates ----
     @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("createdAt ASC")
@@ -71,6 +67,15 @@ public class Ticket {
     @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("uploadedAt ASC")
     private java.util.List<TicketAttachment> attachments = new java.util.ArrayList<>();
+
+    // ---- Internal Notes ----
+    @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("createdAt ASC")
+    private java.util.List<InternalNote> internalNotes = new java.util.ArrayList<>();
+
+    // ---- Satisfaction Feedback ----
+    @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
+    private java.util.List<SatisfactionFeedback> satisfactionFeedbacks = new java.util.ArrayList<>();
 
     // ---- Timestamps ----
 
@@ -93,9 +98,6 @@ public class Ticket {
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
-        if (this.isDeleted == null) {
-            this.isDeleted = false;
-        }
     }
 
     @PreUpdate

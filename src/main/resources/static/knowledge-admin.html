@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Knowledge Base · MedCare Support</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand"><div class="brand-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div><div class="brand-text"><div class="name">MedCare</div><div class="tag">Support Portal</div></div></div>
+        <nav class="nav">
+            <span class="nav-label">MAIN</span>
+            <a href="index.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 7l6-5 6 5v6.5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7Z" stroke="currentColor" stroke-width="1.3"/></svg>Home</a>
+            <a href="staff-dashboard.html" class="role-dash-link"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 3.5A1.5 1.5 0 0 1 3.5 2H8l2 2h2.5A1.5 1.5 0 0 1 14 5.5v7A1.5 1.5 0 0 1 12.5 14h-9A1.5 1.5 0 0 1 2 12.5v-9Z" stroke="currentColor" stroke-width="1.3"/></svg>Service Requests</a>
+            <a href="appointments.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.2" stroke="currentColor" stroke-width="1.3"/><path d="M2 6h12M5.5 1.5v2M10.5 1.5v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Appointments</a>
+            <a href="messages.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.3"/><path d="M8 11v.01M8 5.3a1.7 1.7 0 1 1 1.1 3c-.6.4-1.1.8-1.1 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Support Chat</a>
+            <a href="knowledge.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 2h6l3 3v8.5A1.5 1.5 0 0 1 11.5 15h-7A1.5 1.5 0 0 1 3 13.5v-10A1.5 1.5 0 0 1 4 2Z" stroke="currentColor" stroke-width="1.3"/><path d="M6 8h4M6 11h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Knowledge Base</a>
+            <span class="nav-label" style="margin-top:12px;">ADMIN</span>
+            <a href="knowledge-admin.html" class="active"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h8M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Manage Articles</a>
+        </nav>
+    </aside>
+    <div>
+        <header class="topbar">
+            <h2>Manage Knowledge Base</h2>
+            <div class="topbar-right"><button class="btn btn-ghost" onclick="window.location.href='knowledge.html'">Back</button></div>
+        </header>
+        <main class="content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <h1 style="margin:0; font-family:var(--font-display); font-weight:600; font-size:24px;">Knowledge Articles</h1>
+                <button class="btn btn-primary" onclick="openEditor()">+ New Article</button>
+            </div>
+            <div class="panel">
+                <table class="table" id="articlesTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Views</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="articlesTbody">
+                        <tr><td colspan="6" style="text-align:center;">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="editorModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:999; align-items:center; justify-content:center;">
+                <div class="panel" style="width:100%; max-width:600px; max-height:90vh; overflow-y:auto; background:white; border-radius:var(--radius-md);">
+                    <div class="panel-head" style="display:flex; justify-content:space-between; align-items:center;">
+                        <h2 id="modalTitle">Create/Edit Article</h2>
+                        <button class="btn btn-ghost" onclick="closeEditor()" style="padding:4px;">✕</button>
+                    </div>
+                    <form id="adminForm" style="padding:16px;">
+                        <input type="hidden" id="aId" />
+                        <div class="field">
+                            <label>Title</label>
+                            <input type="text" id="aTitle" required />
+                        </div>
+                        <div class="field">
+                            <label>Category</label>
+                            <select id="aCatId" required></select>
+                        </div>
+                        <div class="field">
+                            <label>Summary</label>
+                            <input type="text" id="aSummary" />
+                        </div>
+                        <div class="field">
+                            <label>Content</label>
+                            <textarea id="aContent" style="min-height:200px;" required></textarea>
+                        </div>
+                        <div class="field" style="display:flex; gap:16px;">
+                            <div style="flex:1;">
+                                <label>Status</label>
+                                <select id="aStatus">
+                                    <option value="DRAFT">Draft</option>
+                                    <option value="PUBLISHED">Published</option>
+                                    <option value="ARCHIVED">Archived</option>
+                                </select>
+                            </div>
+                            <div style="flex:1; display:flex; align-items:flex-end; padding-bottom:8px;">
+                                <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:normal;">
+                                    <input type="checkbox" id="aFaq" /> Is FAQ?
+                                </label>
+                            </div>
+                        </div>
+                        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+                            <button class="btn btn-secondary" type="button" onclick="closeEditor()">Cancel</button>
+                            <button class="btn btn-primary" type="submit">Save Article</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<script src="api.js"></script>
+<script>
+    let categories = [];
+    document.addEventListener("DOMContentLoaded", async () => {
+        Api.requireAuth();
+        if(!Api.isCurrentStaff()) { window.location.href = "knowledge.html"; }
+        
+        try {
+            const res = await fetch(`${API_ORIGIN}/api/knowledge/categories`, { headers: getAuthHeaders() });
+            if (res.ok) {
+                categories = await res.json();
+                const sel = document.getElementById("aCatId");
+                categories.forEach(c => {
+                    sel.innerHTML += `<option value="${c.categoryId || c.id}">${escapeHtml(c.name)}</option>`;
+                });
+            }
+        } catch(e) {}
+
+        loadArticlesAdmin();
+
+        document.getElementById("adminForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const id = document.getElementById("aId").value;
+            const data = {
+                title: document.getElementById("aTitle").value,
+                categoryId: parseInt(document.getElementById("aCatId").value),
+                summary: document.getElementById("aSummary").value,
+                content: document.getElementById("aContent").value,
+                status: document.getElementById("aStatus").value,
+                isFaq: document.getElementById("aFaq").checked
+            };
+            
+            try {
+                let res;
+                if (id) {
+                    res = await fetch(`${API_ORIGIN}/api/knowledge/articles/${id}`, {
+                        method: "PUT",
+                        headers: getAuthHeaders({"Content-Type": "application/json"}),
+                        body: JSON.stringify(data)
+                    });
+                } else {
+                    res = await fetch(`${API_ORIGIN}/api/knowledge/articles`, {
+                        method: "POST",
+                        headers: getAuthHeaders({"Content-Type": "application/json"}),
+                        body: JSON.stringify(data)
+                    });
+                }
+                
+                if(!res.ok) throw new Error("Failed to save");
+                closeEditor();
+                loadArticlesAdmin();
+            } catch(err) {
+                alert(err.message);
+            }
+        });
+    });
+
+    async function loadArticlesAdmin() {
+        const tbody = document.getElementById("articlesTbody");
+        try {
+            const res = await fetch(`${API_ORIGIN}/api/knowledge/articles?all=true`, { headers: getAuthHeaders() });
+            if (!res.ok) throw new Error("Failed to load");
+            const articles = await res.json();
+            
+            if (articles.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">No articles found.</td></tr>`;
+                return;
+            }
+            
+            tbody.innerHTML = articles.map(a => `
+                <tr>
+                    <td>${a.articleId}</td>
+                    <td><strong>${escapeHtml(a.title)}</strong></td>
+                    <td>${escapeHtml(a.categoryName || a.categoryId || 'General')}</td>
+                    <td><span class="tag tag-${a.status.toLowerCase()}">${a.status}</span></td>
+                    <td>${a.viewCount}</td>
+                    <td>
+                        <button class="btn btn-secondary" style="padding:4px 8px; font-size:12px; margin-right:4px;" onclick='editArticle(${JSON.stringify(a).replace(/'/g, "&#39;")})'>Edit</button>
+                        <button class="btn btn-danger" style="padding:4px 8px; font-size:12px;" onclick="deleteArticle(${a.articleId})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        } catch(e) {
+            tbody.innerHTML = `<tr><td colspan="6" style="color:var(--brick); text-align:center;">${e.message}</td></tr>`;
+        }
+    }
+
+    function openEditor() {
+        document.getElementById("aId").value = "";
+        document.getElementById("aTitle").value = "";
+        document.getElementById("aCatId").value = categories.length > 0 ? (categories[0].categoryId || categories[0].id) : "1";
+        document.getElementById("aSummary").value = "";
+        document.getElementById("aContent").value = "";
+        document.getElementById("aStatus").value = "DRAFT";
+        document.getElementById("aFaq").checked = false;
+        
+        document.getElementById("modalTitle").innerText = "Create New Article";
+        document.getElementById("editorModal").style.display = "flex";
+    }
+
+    function editArticle(a) {
+        document.getElementById("aId").value = a.articleId;
+        document.getElementById("aTitle").value = a.title || "";
+        document.getElementById("aCatId").value = a.categoryId || 1;
+        document.getElementById("aSummary").value = a.summary || "";
+        document.getElementById("aContent").value = a.content || "";
+        document.getElementById("aStatus").value = a.status || "DRAFT";
+        document.getElementById("aFaq").checked = a.isFaq || false;
+        
+        document.getElementById("modalTitle").innerText = "Edit Article #" + a.articleId;
+        document.getElementById("editorModal").style.display = "flex";
+    }
+
+    function closeEditor() {
+        document.getElementById("editorModal").style.display = "none";
+    }
+
+    async function deleteArticle(id) {
+        if(!confirm("Are you sure you want to delete article #" + id + "?")) return;
+        try {
+            const res = await fetch(`${API_ORIGIN}/api/knowledge/articles/${id}`, {
+                method: "DELETE",
+                headers: getAuthHeaders()
+            });
+            if(!res.ok) throw new Error("Failed to delete");
+            loadArticlesAdmin();
+        } catch(e) {
+            alert(e.message);
+        }
+    }
+</script>
+</body>
+</html>

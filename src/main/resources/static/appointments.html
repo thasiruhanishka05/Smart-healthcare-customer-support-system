@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Appointments · MedCare Support</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+        .grid-appointments {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 24px;
+        }
+        @media (max-width: 900px) {
+            .grid-appointments { grid-template-columns: 1fr; }
+        }
+        .time-slots {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .time-slot {
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            background: var(--surface);
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--ink);
+            transition: all 0.2s ease;
+        }
+        .time-slot:hover {
+            border-color: var(--teal);
+        }
+        .time-slot.selected {
+            background: var(--teal);
+            color: white;
+            border-color: var(--teal-dark);
+        }
+        .appt-card {
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 16px;
+            background: var(--surface);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .appt-card .appt-info { flex: 1; }
+        .appt-card .appt-actions { display: flex; gap: 8px; }
+    </style>
+</head>
+<body>
+<div class="app">
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+            <div class="brand-text">
+                <div class="name">MedCare</div>
+                <div class="tag">Support Portal</div>
+            </div>
+        </div>
+
+        <nav class="nav">
+            <span class="nav-label">MAIN</span>
+            <a href="index.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 7l6-5 6 5v6.5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7Z" stroke="currentColor" stroke-width="1.3"/></svg>Home</a>
+            <a href="user-dashboard.html" class="role-dash-link"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 3.5A1.5 1.5 0 0 1 3.5 2H8l2 2h2.5A1.5 1.5 0 0 1 14 5.5v7A1.5 1.5 0 0 1 12.5 14h-9A1.5 1.5 0 0 1 2 12.5v-9Z" stroke="currentColor" stroke-width="1.3"/></svg>Service Requests</a>
+            <a href="appointments.html" class="active"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.2" stroke="currentColor" stroke-width="1.3"/><path d="M2 6h12M5.5 1.5v2M10.5 1.5v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Appointments</a>
+            <a href="messages.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.3"/><path d="M8 11v.01M8 5.3a1.7 1.7 0 1 1 1.1 3c-.6.4-1.1.8-1.1 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Support Chat</a>
+            <a href="knowledge.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 2h6l3 3v8.5A1.5 1.5 0 0 1 11.5 15h-7A1.5 1.5 0 0 1 3 13.5v-10A1.5 1.5 0 0 1 4 2Z" stroke="currentColor" stroke-width="1.3"/><path d="M6 8h4M6 11h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Knowledge Base</a>
+        </nav>
+
+        <div class="sidebar-foot">
+            <a href="#" class="settings-link">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.8v1.5M8 12.7v1.5M14.2 8h-1.5M3.3 8H1.8M12.3 3.7l-1.1 1.1M4.8 11.2l-1.1 1.1M12.3 12.3l-1.1-1.1M4.8 4.8 3.7 3.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                Settings
+            </a>
+            <a href="javascript:void(0)" id="sidebarLogoutLink" class="settings-link" style="color:#F5C6CB; margin-top:2px;">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M10 11l3-3-3-3M13 8H5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Sign Out
+            </a>
+            <div class="profile-card">
+                <div class="avatar">U</div>
+                <div class="who">
+                    <div class="n">Loading…</div>
+                    <div class="r">—</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ============ MAIN ============ -->
+    <div>
+        <header class="topbar">
+            <div class="search">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.4"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                <input type="text" id="topSearchInput" placeholder="Search appointments…" />
+            </div>
+            <div class="topbar-right">
+                <div class="user-profile-badge" style="display:flex; align-items:center; gap:10px; background:var(--surface); padding:5px 12px; border-radius:var(--radius-md); border:1px solid var(--line);">
+                    <div class="topbar-avatar" style="width:28px; height:28px; font-size:12px;">U</div>
+                    <div style="line-height:1.2;">
+                        <div id="topbarUserName" style="font-size:13px; font-weight:700; color:var(--ink);">Loading…</div>
+                        <div id="topbarUserRole" style="font-size:11px; font-weight:600; color:var(--teal);">—</div>
+                    </div>
+                </div>
+                <button class="btn btn-ghost" id="logoutBtn" style="padding:6px 12px; font-size:12.5px; border:1px solid var(--line); color:var(--brick); display:inline-flex; align-items:center; gap:6px;">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M10 11l3-3-3-3M13 8H5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Sign Out
+                </button>
+            </div>
+        </header>
+
+        <main class="content">
+
+            <div class="page-head">
+                <div>
+                    <div class="crumb">Appointments</div>
+                    <h1 id="pageHeadingTitle">Appointments</h1>
+                    <p class="sub" id="pageHeadingSubtitle">Book, reschedule, or cancel your healthcare appointments.</p>
+                </div>
+            </div>
+
+            <!-- Staff Mode Queue Banner -->
+            <div id="staffQueueBanner" style="display:none; background:var(--teal-tint); border:1px solid var(--teal); border-radius:var(--radius-md); padding:14px 18px; margin-bottom:20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <div>
+                        <div style="font-weight:700; color:var(--teal-dark); font-size:14px; display:flex; align-items:center; gap:8px;">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M5 7h6M5 10h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                            Staff Appointment Management
+                        </div>
+                        <div style="font-size:12.5px; color:var(--ink-soft); margin-top:2px;">
+                            Staff View: You can view all daily appointments, approve, or cancel them.
+                        </div>
+                    </div>
+                    <span class="tag tag-assigned" style="font-weight:700;">STAFF WORKFLOW</span>
+                </div>
+            </div>
+
+            <div class="grid-appointments">
+                <!-- LEFT: Appointment List -->
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2>Upcoming Appointments</h2>
+                    </div>
+                    <div id="appointmentsList" style="padding: 16px;">
+                        <p style="color:var(--muted);text-align:center;">Loading appointments…</p>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Book Appointment Form -->
+                <div class="panel" id="bookingPanel">
+                    <div class="panel-head">
+                        <h2>Book Appointment</h2>
+                    </div>
+                    <form id="bookAppointmentForm" style="padding: 16px;">
+                        <div class="field">
+                            <label for="doctorId">Doctor</label>
+                            <select id="doctorId" required>
+                                <option value="">Loading doctors…</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="apptDate">Date</label>
+                            <input id="apptDate" type="date" required />
+                        </div>
+                        <div class="field">
+                            <label>Available Times</label>
+                            <div class="time-slots" id="timeSlotsContainer">
+                                <span style="font-size: 13px; color: var(--muted);">Select a doctor and date to see times.</span>
+                            </div>
+                            <input type="hidden" id="selectedTime" required />
+                        </div>
+                        <div class="field">
+                            <label for="reason">Reason for Visit</label>
+                            <textarea id="reason" placeholder="Briefly describe why you need this appointment…" required></textarea>
+                        </div>
+                        <button class="btn btn-primary btn-block" type="submit" id="bookBtn">
+                            Confirm Booking
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script src="api.js"></script>
+<script src="appointments.js"></script>
+</body>
+</html>

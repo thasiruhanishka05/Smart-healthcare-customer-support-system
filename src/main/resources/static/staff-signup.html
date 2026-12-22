@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Sign Up · MedCare Healthcare Support</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- Brand photo panel -->
+    <div class="brand">
+      <div class="brand-top">
+        <a href="index.html" class="brand-mark">
+          <span class="logo-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          MedCare Support
+        </a>
+        <a href="index.html" class="back-home-link">← Back to Home</a>
+      </div>
+
+      <div class="brand-body">
+        <span class="brand-pill">Healthcare Staff Onboarding</span>
+        <h1>Join the Team.<br>Deliver Better Care.</h1>
+        <p>Register as a healthcare support staff member to review patient requests, manage department workflows, respond to inquiries, and keep cases moving smoothly.</p>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat"><b>Fast</b><span>Case Triage</span></div>
+        <div class="stat"><b>Clear</b><span>Workflows</span></div>
+        <div class="stat"><b>Unified</b><span>Inbox</span></div>
+      </div>
+    </div>
+
+    <!-- Form panel -->
+    <div class="panel">
+      <div class="mobile-brand-bar">
+        <a href="index.html" class="brand-mark">
+          <span class="logo-box" style="width:32px;height:32px;border-radius:8px;background:#16AFC0;color:#fff;display:inline-flex;align-items:center;justify-content:center;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          MedCare
+        </a>
+        <a href="index.html" class="back-link-dark">← Back to Home</a>
+      </div>
+
+      <div class="card" style="max-width: 500px; max-height: 92vh; overflow-y: auto;">
+        <div class="tabs">
+          <a href="login.html">Sign in</a>
+          <a href="patient-signup.html">Patient Sign Up</a>
+          <a href="staff-signup.html" class="active">Staff Sign Up</a>
+        </div>
+
+        <h2>Staff Registration</h2>
+        <p class="lede">Submit your details below. New staff accounts require Admin approval before login.</p>
+
+        <div id="signup-feedback" style="display:none; padding:14px 16px; border-radius:12px; margin-bottom:18px; font-size:13.5px; line-height:1.55; border:1px solid #A7F3D0; background:#ECFDF5; color:#047857;"></div>
+
+        <form id="signup-form">
+          <div class="name-grid">
+            <div class="field">
+              <label for="first">First name *</label>
+              <input id="first" type="text" placeholder="John" required>
+            </div>
+            <div class="field">
+              <label for="last">Last name *</label>
+              <input id="last" type="text" placeholder="Doe" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="email">Work email address *</label>
+            <input id="email" type="email" placeholder="john@smarthealth.com" required>
+          </div>
+
+          <div class="name-grid">
+            <div class="field">
+              <label for="password">Password *</label>
+              <input id="password" type="password" placeholder="At least 8 chars" required minlength="8">
+            </div>
+            <div class="field">
+              <label for="confirm_password">Confirm Password *</label>
+              <input id="confirm_password" type="password" placeholder="Re-type password" required minlength="8">
+            </div>
+          </div>
+
+          <div class="name-grid">
+            <div class="field">
+              <label for="phone">Phone Number</label>
+              <input id="phone" type="text" placeholder="+1-555-0100">
+            </div>
+            <div class="field">
+              <label for="gender">Gender</label>
+              <select id="gender">
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="name-grid">
+            <div class="field" style="grid-column: span 2;">
+              <label for="job_position">Job Position</label>
+              <input id="job_position" type="text" placeholder="e.g. Support Officer, Lab Technician">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="address">Address</label>
+            <textarea id="address" placeholder="Full Address" rows="2"></textarea>
+          </div>
+
+          <div class="row-between">
+            <label class="checkline">
+              <input type="checkbox" required> I agree to the <a href="#">Terms</a> &amp; <a href="#">Privacy Policy</a>
+            </label>
+          </div>
+
+          <button type="submit" class="btn-primary">Register Staff</button>
+        </form>
+
+        <p class="switch-line">Already have an account? <a href="login.html">Sign in</a></p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    document.getElementById('signup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const firstName = document.getElementById('first').value;
+      const lastName = document.getElementById('last').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirm_password').value;
+      const phone = document.getElementById('phone').value;
+      const gender = document.getElementById('gender').value;
+      const address = document.getElementById('address').value;
+      const jobPosition = document.getElementById('job_position').value;
+
+      if (password !== confirmPassword) {
+        alert("Passwords do not match.");
+        return;
+      }
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Registering...';
+
+      try {
+        const response = await fetch('/api/auth/signup-staff', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            firstName, lastName, email, password, phone, 
+            gender, address, jobPosition
+          })
+        });
+
+        const data = await response.json();
+        const feedback = document.getElementById('signup-feedback');
+
+        if (response.ok) {
+          // Do NOT auto-login or redirect: staff accounts remain Pending until Admin approval.
+          localStorage.removeItem('userToken');
+          localStorage.removeItem('userRole');
+          localStorage.removeItem('userName');
+          localStorage.removeItem('healthcare_user_id');
+          localStorage.removeItem('healthcare_auth_user');
+
+          const msg = data.message || 'Your registration has been submitted successfully. Your account is currently waiting for Admin approval. You will receive an email notification once your account has been approved.';
+          feedback.style.display = 'block';
+          feedback.style.background = '#ECFDF5';
+          feedback.style.borderColor = '#A7F3D0';
+          feedback.style.color = '#065F46';
+          feedback.innerHTML = '<strong>Registration Submitted!</strong><br>' + msg +
+            (data.adminEmailSent === false
+              ? '<div style="margin-top:8px; font-size:12px; color:#92400E; background:#FFFBEB; padding:7px 10px; border-radius:8px; border:1px solid #FDE68A;">Note: Admin email notification could not be sent automatically (SMTP is not configured), but your request is visible in the Admin Dashboard.</div>'
+              : '') +
+            '<div style="margin-top:10px;"><a href="login.html" style="color:#0E8D9B; font-weight:700; text-decoration:underline;">Return to Sign In →</a></div>';
+
+          document.getElementById('signup-form').reset();
+          feedback.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          feedback.style.display = 'block';
+          feedback.style.background = '#FEF2F2';
+          feedback.style.borderColor = '#FECACA';
+          feedback.style.color = '#B91C1C';
+          feedback.textContent = data.message || data.error || 'Error creating account';
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('An error occurred during registration.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Register Staff';
+      }
+    });
+  </script>
+</body>
+</html>

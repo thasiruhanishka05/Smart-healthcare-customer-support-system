@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Support Chat · MedCare Support</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+        .chat-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 0;
+            height: calc(100vh - 140px);
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+        @media (max-width: 768px) {
+            .chat-layout { grid-template-columns: 1fr; height: auto; }
+        }
+        .conv-sidebar {
+            border-right: 1px solid var(--line);
+            display: flex;
+            flex-direction: column;
+            background: #FAFAFA;
+        }
+        .conv-sidebar-head {
+            padding: 16px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .conv-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+        .conv-item {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--line);
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .conv-item:hover { background: #F0F4F4; }
+        .conv-item.active { background: var(--teal-tint); border-left: 3px solid var(--teal); }
+        .conv-subj { font-weight: 600; font-size: 14px; color: var(--ink); margin-bottom: 4px; }
+        .conv-meta { font-size: 12px; color: var(--muted); }
+        .chat-main {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            background: var(--surface);
+        }
+        .chat-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #FAFAFA;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .msg-bubble {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        .msg-bubble.me {
+            align-self: flex-end;
+            background: var(--teal);
+            color: white;
+            border-bottom-right-radius: 2px;
+        }
+        .msg-bubble.them {
+            align-self: flex-start;
+            background: #EAEAEA;
+            color: var(--ink);
+            border-bottom-left-radius: 2px;
+        }
+        .msg-bubble.internal {
+            align-self: center;
+            background: #FFF3CD;
+            border: 1px solid #FFEEBA;
+            color: #856404;
+            width: 90%;
+        }
+        .msg-meta { font-size: 11px; opacity: 0.75; margin-top: 4px; text-align: right; }
+        .chat-input-area {
+            padding: 16px 20px;
+            border-top: 1px solid var(--line);
+            background: #FAFAFA;
+        }
+        .chat-input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+        .chat-input-wrapper textarea {
+            flex: 1;
+            height: 50px;
+            resize: none;
+            padding: 10px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 14px;
+        }
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000;
+        }
+        .modal-card {
+            background: white; border-radius: 8px; width: 450px; max-width: 90%; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+            <div class="brand-text">
+                <div class="name">MedCare</div>
+                <div class="tag">Support Portal</div>
+            </div>
+        </div>
+
+        <nav class="nav">
+            <span class="nav-label">MAIN</span>
+            <a href="index.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 7l6-5 6 5v6.5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7Z" stroke="currentColor" stroke-width="1.3"/></svg>Home</a>
+            <a href="user-dashboard.html" class="role-dash-link"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 3.5A1.5 1.5 0 0 1 3.5 2H8l2 2h2.5A1.5 1.5 0 0 1 14 5.5v7A1.5 1.5 0 0 1 12.5 14h-9A1.5 1.5 0 0 1 2 12.5v-9Z" stroke="currentColor" stroke-width="1.3"/></svg>Service Requests</a>
+            <a href="appointments.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.2" stroke="currentColor" stroke-width="1.3"/><path d="M2 6h12M5.5 1.5v2M10.5 1.5v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Appointments</a>
+            <a href="messages.html" class="active"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.3"/><path d="M8 11v.01M8 5.3a1.7 1.7 0 1 1 1.1 3c-.6.4-1.1.8-1.1 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Support Chat</a>
+            <a href="knowledge.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 2h6l3 3v8.5A1.5 1.5 0 0 1 11.5 15h-7A1.5 1.5 0 0 1 3 13.5v-10A1.5 1.5 0 0 1 4 2Z" stroke="currentColor" stroke-width="1.3"/><path d="M6 8h4M6 11h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Knowledge Base</a>
+        </nav>
+
+        <div class="sidebar-foot">
+            <a href="javascript:void(0)" id="sidebarLogoutLink" class="settings-link" style="color:#F5C6CB;">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M10 11l3-3-3-3M13 8H5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Sign Out
+            </a>
+            <div class="profile-card">
+                <div class="avatar">U</div>
+                <div class="who">
+                    <div class="n">User</div>
+                    <div class="r">Role</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ============ MAIN ============ -->
+    <div>
+        <header class="topbar">
+            <div class="search">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.4"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                <input type="text" id="topSearchInput" placeholder="Search conversations…" />
+            </div>
+            <div class="topbar-right">
+                <div class="user-profile-badge" style="display:flex; align-items:center; gap:10px; background:var(--surface); padding:5px 12px; border-radius:var(--radius-md); border:1px solid var(--line);">
+                    <div class="topbar-avatar" style="width:28px; height:28px; font-size:12px;">U</div>
+                    <div style="line-height:1.2;">
+                        <div id="topbarUserName" style="font-size:13px; font-weight:700; color:var(--ink);">User</div>
+                        <div id="topbarUserRole" style="font-size:11px; font-weight:600; color:var(--teal);">Role</div>
+                    </div>
+                </div>
+                <button class="btn btn-ghost" id="logoutBtn" style="padding:6px 12px; font-size:12.5px; border:1px solid var(--line); color:var(--brick); display:inline-flex; align-items:center; gap:6px;">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M10 11l3-3-3-3M13 8H5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Sign Out
+                </button>
+            </div>
+        </header>
+
+        <main class="content" style="padding-bottom:0;">
+            <div class="page-head" style="margin-bottom:16px;">
+                <div>
+                    <div class="crumb">Support Chat</div>
+                    <h1>Live Conversations</h1>
+                </div>
+                <button class="btn btn-primary" id="newConvBtn" style="display:none; align-items:center; gap:6px;">
+                    + New Conversation
+                </button>
+            </div>
+
+            <div class="chat-layout">
+                <div class="conv-sidebar">
+                    <div class="conv-sidebar-head">
+                        <strong style="font-size:14px;">Conversations</strong>
+                    </div>
+                    <div class="conv-list" id="convList">
+                        <div style="padding:20px; text-align:center; color:var(--muted);">Loading...</div>
+                    </div>
+                </div>
+                <div class="chat-main" id="chatMain">
+                    <div style="flex:1; display:flex; align-items:center; justify-content:center; color:var(--muted);">
+                        Select a conversation to start messaging.
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Staff Selector Modal -->
+<div class="modal-overlay" id="staffModal">
+    <div class="modal-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <h3 style="margin:0;">Select Staff Member</h3>
+            <button onclick="document.getElementById('staffModal').style.display='none'" style="background:none; border:none; font-size:20px; cursor:pointer;">&times;</button>
+        </div>
+        <input type="text" id="staffSearch" placeholder="Search staff by name or role..." style="width:100%; padding:8px; border:1px solid #ccc; border-radius:4px; margin-bottom:12px;" />
+        <div id="staffList" style="max-height:300px; overflow-y:auto;">Loading...</div>
+    </div>
+</div>
+
+<script src="api.js"></script>
+<script src="messages.js"></script>
+</body>
+</html>

@@ -1,13 +1,778 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="refresh" content="0; url=login.html">
-    <title>HelpDesk Support</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedCare Support · Healthcare Customer Support System</title>
+  <meta name="description" content="Get reliable healthcare assistance, submit support requests, communicate with healthcare staff, and track your cases through one convenient platform." />
+  <link rel="stylesheet" href="home.css" />
 </head>
 <body>
-    <script>
-        window.location.href = "login.html";
-    </script>
+
+  <!-- Top Utility Bar -->
+  <div class="topbar-info">
+    <div class="container topbar-info-inner">
+      <div class="topbar-info-items">
+        <span class="topbar-info-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span id="topbarPhoneText">Support Desk: Loading...</span>
+        </span>
+        <span class="topbar-info-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <span id="topbarEmailText">care-support@medcare.health</span>
+        </span>
+        <span class="topbar-info-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          24/7 Patient Assistance
+        </span>
+      </div>
+      <div class="topbar-info-badge">
+        <span class="pulse-dot"></span>
+        Healthcare Support Portal Online
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Bar -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand-logo">
+        <span class="brand-logo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </span>
+        <span class="brand-logo-text">
+          <span class="name">Med<span>Care</span></span>
+          <span class="sub">Customer Support</span>
+        </span>
+      </a>
+
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="#home" class="active">Home</a></li>
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#contact">Contact Us</a></li>
+        <li class="mobile-only-link" style="display:none;"><a href="login.html">Login</a></li>
+        <li class="mobile-only-link" style="display:none;"><a href="patient-signup.html">Register</a></li>
+      </ul>
+
+      <div class="nav-actions" id="navActions">
+        <a href="login.html" class="btn btn-outline-primary btn-sm btn-desktop-only" id="navLoginBtn">Login</a>
+        <a href="patient-signup.html" class="btn btn-primary btn-sm btn-desktop-only" id="navRegisterBtn">Register</a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero" id="home">
+    <img src="images/hero-healthcare.jpg" alt="Healthcare professionals welcoming patients" class="hero-bg" />
+    <div class="hero-overlay"></div>
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-eyebrow">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Trusted Healthcare Customer Support Platform
+        </div>
+        <h1>Your Health Matters, <span>We Are Here to Help</span></h1>
+        <p>Get reliable healthcare assistance, submit support requests, communicate with healthcare staff, and track your cases through one convenient platform.</p>
+        <div class="hero-buttons">
+          <a href="login.html" class="btn btn-primary btn-lg" id="heroGetSupportBtn">
+            Get Support
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+          <a href="patient-signup.html" class="btn btn-white btn-lg" id="heroSubmitRequestBtn">Submit a Request</a>
+          <a href="#services" class="btn btn-outline-white btn-lg">Learn More</a>
+        </div>
+        <div class="hero-trust-row">
+          <div class="hero-trust-item">
+            <strong>24/7</strong>
+            <span>Patient Support Coverage</span>
+          </div>
+          <div class="hero-trust-item">
+            <strong>Live</strong>
+            <span>Real-Time Case Tracking</span>
+          </div>
+          <div class="hero-trust-item">
+            <strong>Secure</strong>
+            <span>Role-Based Health Portal</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Floating Quick Access Strip (MedicalGuide Signature Layout) -->
+  <div class="quick-strip-wrap">
+    <div class="container">
+      <div class="quick-strip">
+        <div class="quick-card">
+          <div class="quick-card-head">
+            <div class="quick-card-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            </div>
+            <h3>Submit Request</h3>
+          </div>
+          <p>Open a tracked service request or complaint directly with the right medical department.</p>
+          <a href="login.html" class="quick-link">Open Support Form →</a>
+        </div>
+
+        <div class="quick-card">
+          <div class="quick-card-head">
+            <div class="quick-card-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <h3>Appointments</h3>
+          </div>
+          <p>Schedule consultations, view doctor availability, and manage upcoming visits online.</p>
+          <a href="appointments.html" class="quick-link">Manage Appointments →</a>
+        </div>
+
+        <div class="quick-card">
+          <div class="quick-card-head">
+            <div class="quick-card-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3>Live Support Chat</h3>
+          </div>
+          <p>Communicate directly with support officers and clinical staff about active cases.</p>
+          <a href="messages.html" class="quick-link">Start Messaging →</a>
+        </div>
+
+        <div class="quick-card">
+          <div class="quick-card-head">
+            <div class="quick-card-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+            <h3>Emergency Help</h3>
+          </div>
+          <p id="quickEmergencyText">Urgent medical concern? Call our 24/7 emergency desk immediately.</p>
+          <a href="#contact" class="quick-link">Emergency Info →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Healthcare Support Services Section -->
+  <section class="section" id="services">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="section-label">Support Services</span>
+        <h2>Healthcare Support Services</h2>
+        <p>Every patient concern is routed quickly, tracked transparently, and handled by dedicated healthcare support professionals.</p>
+      </div>
+
+      <div class="services-grid">
+        <div class="service-card reveal">
+          <div class="service-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          </div>
+          <h3>Patient Support</h3>
+          <p>Dedicated guidance for hospital services, billing questions, medical record releases, and ongoing patient care assistance.</p>
+          <a href="login.html" class="service-action">
+            Get Assistance
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+
+        <div class="service-card reveal">
+          <div class="service-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>
+          </div>
+          <h3>Medical Inquiries</h3>
+          <p>Ask questions about lab reports, prescriptions, clinic procedures, or follow-up instructions with clinical support officers.</p>
+          <a href="knowledge.html" class="service-action">
+            Browse Guides &amp; Ask
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+
+        <div class="service-card reveal">
+          <div class="service-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
+          </div>
+          <h3>Appointment Assistance</h3>
+          <p>Book new doctor appointments, check real-time slot availability, upload payment slips, reschedule, or request visit support.</p>
+          <a href="appointments.html" class="service-action">
+            Book Appointment
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+
+        <div class="service-card reveal">
+          <div class="service-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M9 12h6M9 16h4"/></svg>
+          </div>
+          <h3>Complaints Management</h3>
+          <p>File formal service complaints with supporting attachments, receive clear status updates, and track resolution end-to-end.</p>
+          <a href="patient-signup.html" class="service-action">
+            Submit Complaint
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+
+        <div class="service-card reveal">
+          <div class="service-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <h3>Technical Support</h3>
+          <p>Need help accessing your patient portal, downloading medical reports, or managing your account? Our IT desk is ready to help.</p>
+          <a href="login.html" class="service-action">
+            Request IT Help
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+
+        <div class="service-card emergency reveal">
+          <div class="service-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <h3>Emergency Assistance</h3>
+          <p>For urgent support escalations, contact our emergency triage team immediately by phone or mark critical requests as Urgent.</p>
+          <a href="#contact" class="service-action">
+            Emergency Contacts
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Us Section -->
+  <section class="section section-light" id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-media reveal">
+          <div class="about-badge">
+            <strong>24/7</strong>
+            <span>Patient Care Desk</span>
+          </div>
+          <img src="images/about-team.jpg" alt="Healthcare support team collaborating with digital tablet" class="about-img-main" />
+          <img src="images/hospital-reception.jpg" alt="Modern hospital reception desk" class="about-img-inset" />
+        </div>
+
+        <div class="about-content reveal">
+          <span class="section-label">About MedCare Support</span>
+          <h2>Compassionate Healthcare Assistance Built Around Patients</h2>
+          <p>MedCare Support connects patients, clinical teams, support officers, and healthcare administrators inside one secure customer support ecosystem. Instead of long phone queues and lost emails, every question, complaint, and appointment request is recorded and resolved smoothly.</p>
+          <p>Patients can upload supporting documents, read knowledge base guides, access medical reports, share feedback, and chat directly with assigned staff — while administrators monitor response times and service quality in real time.</p>
+
+          <div class="about-checklist">
+            <div class="about-check">
+              <span class="about-check-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+              Centralized Case Tracking
+            </div>
+            <div class="about-check">
+              <span class="about-check-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+              Direct Staff Messaging
+            </div>
+            <div class="about-check">
+              <span class="about-check-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+              Medical Reports Access
+            </div>
+            <div class="about-check">
+              <span class="about-check-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+              Department Routing
+            </div>
+          </div>
+
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <a href="patient-signup.html" class="btn btn-primary">Create Patient Account</a>
+            <a href="staff-signup.html" class="btn btn-outline-primary">Staff Registration</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works Section -->
+  <section class="section" id="how-it-works">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="section-label">Simple Process</span>
+        <h2>How It Works</h2>
+        <p>Getting dependable healthcare customer support takes just five clear, trackable steps from start to resolution.</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card reveal">
+          <div class="step-num">1</div>
+          <h3>Register or Login</h3>
+          <p>Sign in with your existing credentials or register a secure patient account in minutes.</p>
+        </div>
+
+        <div class="step-card reveal">
+          <div class="step-num">2</div>
+          <h3>Submit a Support Request</h3>
+          <p>Choose your category, describe your issue or complaint, set urgency, and attach documents.</p>
+        </div>
+
+        <div class="step-card reveal">
+          <div class="step-num">3</div>
+          <h3>Healthcare Staff Review</h3>
+          <p>The right department receives your request, assigns a staff member, and begins reviewing it.</p>
+        </div>
+
+        <div class="step-card reveal">
+          <div class="step-num">4</div>
+          <h3>Track Your Case</h3>
+          <p>Monitor live status updates from Submitted and Assigned to In Progress and Under Review.</p>
+        </div>
+
+        <div class="step-card reveal">
+          <div class="step-num">5</div>
+          <h3>Receive Assistance &amp; Resolution</h3>
+          <p>Communicate with staff, view final resolutions, download reports, and share feedback.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Choose Our System Section -->
+  <section class="section section-light" id="why-us">
+    <div class="container">
+      <div class="why-grid">
+        <div class="reveal">
+          <span class="section-label">Why MedCare Support</span>
+          <h2 style="font-family:var(--font-display); font-size:clamp(28px,3vw,38px); font-weight:800; color:var(--secondary); line-height:1.2; margin:0 0 14px;">Why Choose Our System?</h2>
+          <p style="font-size:15.5px; color:var(--text-soft); margin:0 0 28px;">Designed specifically for modern healthcare organizations to deliver responsive, transparent, and patient-first customer support.</p>
+
+          <div class="why-features">
+            <div class="why-item">
+              <div class="why-item-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+              <div>
+                <h4>Easy Patient Support</h4>
+                <p>Intuitive dashboard for submitting requests, booking visits, and reading guides.</p>
+              </div>
+            </div>
+
+            <div class="why-item">
+              <div class="why-item-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+              <div>
+                <h4>Fast Response</h4>
+                <p>Priority routing ensures urgent patient concerns reach staff immediately.</p>
+              </div>
+            </div>
+
+            <div class="why-item">
+              <div class="why-item-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+              <div>
+                <h4>Transparent Case Tracking</h4>
+                <p>Follow every step with clear status indicators and timestamped history.</p>
+              </div>
+            </div>
+
+            <div class="why-item">
+              <div class="why-item-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+              <div>
+                <h4>Secure Patient Information</h4>
+                <p>Role-based access protects medical records, attachments, and conversations.</p>
+              </div>
+            </div>
+
+            <div class="why-item">
+              <div class="why-item-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+              <div>
+                <h4>Efficient Communication</h4>
+                <p>Direct messaging and live case updates keep patients and staff aligned.</p>
+              </div>
+            </div>
+
+            <div class="why-item">
+              <div class="why-item-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+              <div>
+                <h4>Reliable Assistance</h4>
+                <p>Dedicated doctors, nurses, and support officers monitor every open case.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="why-media reveal">
+          <img src="images/patient-consultation.jpg" alt="Doctor consulting warmly with a patient using a digital tablet" />
+          <div class="why-floating-card">
+            <div class="why-floating-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            </div>
+            <div>
+              <strong>Verified Role-Based Care</strong>
+              <span>Separate portals for Patients, Staff &amp; Admins</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Support Desk Banner -->
+  <section class="section" style="padding-bottom: 44px;">
+    <div class="container">
+      <div class="cta-banner reveal">
+        <div class="cta-banner-body">
+          <h2>Need Personal Assistance From Our Healthcare Support Team?</h2>
+          <p>Sign in to open a tracked support request, upload medical documents, message a healthcare officer, or book your next appointment online.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:14px;">
+            <a href="login.html" class="btn btn-primary btn-lg">Sign In to Portal</a>
+            <a href="patient-signup.html" class="btn btn-white btn-lg">Register as Patient</a>
+          </div>
+        </div>
+        <div class="cta-banner-img">
+          <img src="images/service-support.jpg" alt="Healthcare support specialist with headset assisting a patient" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Us Section (Dynamically Loaded from Database via /api/contact/public) -->
+  <section class="section" id="contact">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="section-label">Get In Touch</span>
+        <h2>Contact Us</h2>
+        <p>Reach our healthcare customer support center anytime or sign in to the portal for tracked case assistance.</p>
+      </div>
+
+      <!-- Center Banner -->
+      <div class="contact-center-banner reveal">
+        <div>
+          <h3 id="contactCenterName">MedCare Healthcare Customer Support Center</h3>
+          <p id="contactCenterAddress">Loading location details…</p>
+        </div>
+        <a id="contactMapBtn" href="#contact" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="display:none;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          View on Google Maps
+        </a>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-cards reveal">
+          <div class="contact-card">
+            <div class="contact-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+            <h4>Contact Phone Numbers</h4>
+            <p id="contactPhonePrimary">Loading…</p>
+            <p class="contact-sub" id="contactPhoneAlt" style="display:none;"></p>
+          </div>
+
+          <div class="contact-card">
+            <div class="contact-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <h4>Email Addresses</h4>
+            <p id="contactEmailPrimary">Loading…</p>
+            <p class="contact-sub" id="contactEmailSupport" style="display:none;"></p>
+          </div>
+
+          <div class="contact-card">
+            <div class="contact-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <h4>Opening Hours &amp; Working Days</h4>
+            <p id="contactOpeningHours">Loading…</p>
+            <p class="contact-sub" id="contactWorkingDays"></p>
+          </div>
+
+          <div class="contact-card emergency-card">
+            <div class="contact-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <h4>Emergency Contact</h4>
+            <p id="contactEmergencyText" style="color:#B91C1C; font-weight:700;">Loading…</p>
+          </div>
+
+          <div class="contact-card contact-card-wide">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:14px;">
+              <div>
+                <h4 style="margin-bottom:6px; display:flex; align-items:center; gap:8px;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  Physical Address
+                </h4>
+                <p id="contactPhysicalAddress">Loading…</p>
+              </div>
+              <a id="contactMapLinkInline" href="#contact" target="_blank" rel="noopener" style="display:none; color:var(--primary); font-weight:700; font-size:13.5px; text-decoration:underline;">Open Google Maps Directions ↗</a>
+            </div>
+            <div class="contact-social-row" id="contactSocialLinks" style="display:none;"></div>
+          </div>
+        </div>
+
+        <div class="contact-portal-card reveal">
+          <img src="images/hospital-reception.jpg" alt="Welcoming hospital reception area" />
+          <div class="contact-portal-body">
+            <h3>Submit a Tracked Support Request</h3>
+            <p>For the fastest response and live status tracking, sign in to your patient dashboard to submit a request with attachments or start a direct chat with our support officers.</p>
+            <div class="contact-portal-actions">
+              <a href="login.html" class="btn btn-primary">Open Support Portal</a>
+              <a href="knowledge.html" class="btn btn-outline-primary">Browse Knowledge Base</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#home" class="brand-logo" style="color:#fff;">
+            <span class="brand-logo-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
+            <span class="brand-logo-text">
+              <span class="name" style="color:#fff;">Med<span style="color:#5CE1EF;">Care</span></span>
+              <span class="sub" style="color:rgba(255,255,255,0.65);">Customer Support</span>
+            </span>
+          </a>
+          <p>A modern Healthcare Customer Support System designed to connect patients, clinical staff, and administrators for fast, transparent, and compassionate service.</p>
+        </div>
+
+        <div>
+          <h4>Quick Links</h4>
+          <ul class="footer-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="#services">Support Services</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#contact">Contact Us</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Patient &amp; Staff Portals</h4>
+          <ul class="footer-links">
+            <li><a href="login.html">Sign In</a></li>
+            <li><a href="patient-signup.html">Patient Registration</a></li>
+            <li><a href="staff-signup.html">Staff Registration</a></li>
+            <li><a href="appointments.html">Appointments</a></li>
+            <li><a href="knowledge.html">Knowledge Base</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Emergency Desk</h4>
+          <p style="margin-top:0;">If you are experiencing a medical emergency, contact emergency services immediately or reach our 24/7 hotline.</p>
+          <div class="footer-emergency">
+            <strong id="footerEmergencyNumber">+1 (800) 911-0100</strong>
+            <span>24/7 Urgent Healthcare Assistance</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 MedCare Support · Healthcare Customer Support System. All rights reserved.</span>
+        <span>Built for safe, reliable patient care communication.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const navMenu = document.getElementById('navMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      navMenu.classList.toggle('open');
+      document.querySelectorAll('.mobile-only-link').forEach(el => {
+        el.style.display = navMenu.classList.contains('open') ? 'block' : 'none';
+      });
+    });
+
+    // Close mobile menu when clicking a link
+    navMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navMenu.classList.remove('open');
+      });
+    });
+
+    // Sticky navbar shadow on scroll
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 18);
+    });
+
+    // Scroll reveal animation
+    const revealEls = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      revealEls.forEach(el => observer.observe(el));
+    } else {
+      revealEls.forEach(el => el.classList.add('visible'));
+    }
+
+    // Smart session-aware navigation buttons (preserves real auth flow)
+    try {
+      const authRaw = localStorage.getItem('healthcare_auth_user');
+      const role = localStorage.getItem('userRole') || (authRaw ? JSON.parse(authRaw).role : null);
+      if (role) {
+        let target = 'user-dashboard.html';
+        if (role === 'ADMIN') target = 'admin-dashboard.html';
+        else if (role !== 'PATIENT') target = 'staff-dashboard.html';
+
+        const navLogin = document.getElementById('navLoginBtn');
+        const navReg = document.getElementById('navRegisterBtn');
+        const heroGet = document.getElementById('heroGetSupportBtn');
+        const heroSub = document.getElementById('heroSubmitRequestBtn');
+
+        if (navLogin) navLogin.style.display = 'none';
+        if (navReg) {
+          navReg.href = target;
+          navReg.textContent = 'Go to Dashboard';
+        }
+        if (heroGet) heroGet.href = target;
+        if (heroSub) heroSub.href = target;
+      }
+    } catch (e) {
+      // Ignore parse errors and keep default login/register links
+    }
+
+    // Dynamically load Contact Us information from MySQL backend (/api/contact/public)
+    function socialIconSvg(platform) {
+      const p = (platform || '').toLowerCase();
+      if (p.includes('facebook')) return '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>';
+      if (p.includes('instagram')) return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>';
+      if (p.includes('linkedin')) return '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>';
+      return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
+    }
+
+    async function loadDynamicContactInfo() {
+      try {
+        const res = await fetch('/api/contact/public', { cache: 'no-store' });
+        if (!res.ok) return;
+        if (res.status === 204) {
+          const tp = document.getElementById('topbarPhoneText');
+          if (tp) tp.textContent = 'Support Desk';
+          const te = document.getElementById('topbarEmailText');
+          if (te) te.textContent = 'Contact Portal';
+          const ca = document.getElementById('contactCenterAddress');
+          if (ca) ca.textContent = 'Contact details can be configured in the Admin Dashboard.';
+          ['contactPhonePrimary', 'contactEmailPrimary', 'contactOpeningHours', 'contactEmergencyText', 'contactPhysicalAddress'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = 'Not configured yet';
+          });
+          return;
+        }
+        const c = await res.json();
+        if (!c) return;
+
+        // Topbar & quick strip
+        if (c.phoneNumber) {
+          const tp = document.getElementById('topbarPhoneText');
+          if (tp) tp.textContent = `Support Desk: ${c.phoneNumber}`;
+        }
+        if (c.email || c.supportEmail) {
+          const te = document.getElementById('topbarEmailText');
+          if (te) te.textContent = c.email || c.supportEmail;
+        }
+        if (c.emergencyContact) {
+          const qe = document.getElementById('quickEmergencyText');
+          if (qe) qe.textContent = `Urgent medical concern? Call immediately: ${c.emergencyContact}`;
+          const fe = document.getElementById('footerEmergencyNumber');
+          if (fe) fe.textContent = c.emergencyContact;
+        }
+
+        // Contact Us section
+        const centerNameEl = document.getElementById('contactCenterName');
+        if (centerNameEl && c.centerName) centerNameEl.textContent = c.centerName;
+
+        const centerAddrEl = document.getElementById('contactCenterAddress');
+        if (centerAddrEl) centerAddrEl.textContent = c.physicalAddress || 'Contact us online through the support portal.';
+
+        const pAddrEl = document.getElementById('contactPhysicalAddress');
+        if (pAddrEl) pAddrEl.textContent = c.physicalAddress || '—';
+
+        const phoneEl = document.getElementById('contactPhonePrimary');
+        if (phoneEl) phoneEl.textContent = c.phoneNumber || '—';
+
+        const altPhoneEl = document.getElementById('contactPhoneAlt');
+        if (altPhoneEl) {
+          if (c.altPhoneNumber) {
+            altPhoneEl.textContent = `Alternative: ${c.altPhoneNumber}`;
+            altPhoneEl.style.display = 'block';
+          } else {
+            altPhoneEl.style.display = 'none';
+          }
+        }
+
+        const emailEl = document.getElementById('contactEmailPrimary');
+        if (emailEl) emailEl.textContent = c.email || '—';
+
+        const supEmailEl = document.getElementById('contactEmailSupport');
+        if (supEmailEl) {
+          if (c.supportEmail) {
+            supEmailEl.textContent = `Support: ${c.supportEmail}`;
+            supEmailEl.style.display = 'block';
+          } else {
+            supEmailEl.style.display = 'none';
+          }
+        }
+
+        const hoursEl = document.getElementById('contactOpeningHours');
+        if (hoursEl) hoursEl.textContent = c.openingHours || '—';
+
+        const daysEl = document.getElementById('contactWorkingDays');
+        if (daysEl) daysEl.textContent = c.workingDays || '';
+
+        const emergEl = document.getElementById('contactEmergencyText');
+        if (emergEl) emergEl.textContent = c.emergencyContact || '—';
+
+        const mapBtn = document.getElementById('contactMapBtn');
+        const mapInline = document.getElementById('contactMapLinkInline');
+        if (c.mapLink && /^https?:\/\//i.test(c.mapLink.trim())) {
+          if (mapBtn) { mapBtn.href = c.mapLink.trim(); mapBtn.style.display = 'inline-flex'; }
+          if (mapInline) { mapInline.href = c.mapLink.trim(); mapInline.style.display = 'inline-flex'; }
+        } else {
+          if (mapBtn) mapBtn.style.display = 'none';
+          if (mapInline) mapInline.style.display = 'none';
+        }
+
+        // Social media links
+        const socialRow = document.getElementById('contactSocialLinks');
+        if (socialRow) {
+          let links = [];
+          try {
+            const parsed = JSON.parse(c.socialLinksJson || '[]');
+            if (Array.isArray(parsed)) links = parsed.filter(x => x && x.url && /^https?:\/\//i.test(x.url.trim()));
+          } catch (_) {}
+
+          if (links.length > 0) {
+            socialRow.innerHTML = `<span style="font-size:13px; font-weight:700; color:var(--secondary); margin-right:4px;">Follow Us:</span>` +
+              links.map(l => {
+                const a = document.createElement('a');
+                a.className = 'social-pill';
+                a.href = l.url.trim();
+                a.target = '_blank';
+                a.rel = 'noopener';
+                a.innerHTML = socialIconSvg(l.platform) + '<span></span>';
+                a.querySelector('span').textContent = l.platform || 'Link';
+                return a.outerHTML;
+              }).join('');
+            socialRow.style.display = 'flex';
+          } else {
+            socialRow.style.display = 'none';
+          }
+        }
+      } catch (e) {
+        console.warn('Could not load dynamic contact information:', e);
+      }
+    }
+
+    loadDynamicContactInfo();
+  </script>
 </body>
 </html>

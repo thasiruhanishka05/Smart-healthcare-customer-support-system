@@ -1,0 +1,2464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patient Dashboard · MedCare Healthcare Support</title>
+<link rel="stylesheet" href="dashboard.css">
+<style>
+  /* Modern Health-Tech UI Styles */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 22px;
+    margin-bottom: 28px;
+  }
+  .overview-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 24px;
+    border: 1px solid var(--line);
+    box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .overview-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.08);
+  }
+  .overview-card h3 {
+    margin-top: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--teal-600);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    letter-spacing: -0.3px;
+  }
+  .list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 14px;
+    color: var(--ink-900);
+  }
+  .list-item:last-child {
+    border-bottom: none;
+  }
+  
+  /* Slide-over Case Panel */
+  .slide-panel {
+    position: fixed;
+    top: 0; right: -640px;
+    width: 540px; height: 100vh;
+    background: #ffffff;
+    box-shadow: -10px 0 40px rgba(15, 23, 42, 0.18);
+    z-index: 1000;
+    transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+  }
+  .slide-panel.open {
+    right: 0;
+  }
+  .panel-header {
+    padding: 22px 28px;
+    background: linear-gradient(135deg, #343B48 0%, #262C37 100%);
+    color: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .panel-header h2 { margin: 0; font-size: 19px; font-weight: 700; }
+  .close-btn { 
+    background: rgba(255,255,255,0.1); 
+    border: none; 
+    color: white; 
+    cursor: pointer; 
+    font-size: 20px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease;
+  }
+  .close-btn:hover {
+    background: rgba(255,255,255,0.22);
+  }
+  
+  .panel-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--line);
+    background: #f8fafc;
+  }
+  .panel-tabs button {
+    flex: 1; padding: 14px 16px;
+    background: none; border: none; border-bottom: 2px solid transparent;
+    cursor: pointer; font-weight: 700; color: #64748b; font-size: 13.5px;
+    transition: all 0.2s ease;
+  }
+  .panel-tabs button.active {
+    border-bottom-color: var(--teal-600);
+    color: var(--teal-600);
+    background: #ffffff;
+  }
+  .panel-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 26px 28px;
+  }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; animation: fadeIn 0.2s ease; }
+  
+  .timeline-item {
+    border-left: 2px solid var(--teal-500);
+    padding-left: 18px;
+    margin-bottom: 22px;
+    position: relative;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -7px; top: 0;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--teal-500);
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 2px var(--teal-500);
+  }
+  .timeline-date { font-size: 12px; color: #64748b; font-weight: 500; }
+  
+  /* Backdrop */
+  .panel-backdrop {
+    position: fixed; top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 999;
+    display: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .panel-backdrop.open { 
+    display: block; 
+    opacity: 1; 
+  }
+</style>
+</head>
+<body>
+  
+  <div class="sidebar">
+    <a href="index.html" class="brand-mark">
+      <span class="logo-icon">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </span>
+      <span>MedCare<span class="brand-sub">Patient Portal</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="#" class="active" onclick="showTab('dashboard', this)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        Dashboard
+      </a>
+      <a href="#" onclick="showTab('requests', this)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+        Service Requests
+      </a>
+      <a href="#" onclick="showTab('appointments', this)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        Appointments
+      </a>
+      <a href="#" onclick="showTab('communication', this)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        Communication
+      </a>
+      <a href="#" onclick="showTab('knowledge', this)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        Knowledge Base
+      </a>
+      <a href="#" onclick="showTab('feedback', this)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        Feedback
+      </a>
+      <a href="#" onclick="showTab('reports', this)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+        My Reports
+      </a>
+      <a href="#" onclick="showTab('profile', this)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        Profile
+      </a>
+    </div>
+    <a href="index.html" class="sidebar-home-link">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      Back to Home
+    </a>
+    <button class="logout-btn" onclick="logout()">Log out</button>
+  </div>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="mobile-sidebar-btn" id="mobileSidebarBtn" aria-label="Toggle Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <h1 id="page-title">Patient Dashboard</h1>
+      </div>
+      <div class="user-profile" style="display:flex; align-items:center; gap:14px;">
+        <div class="name-meta" style="text-align:right;">
+          <span id="user-name-display" style="display:block; font-weight:700; color:var(--secondary);">Loading...</span>
+          <span id="patient-id-display" style="display:block; font-size:12px; color:#64748B;">ID: Loading...</span>
+        </div>
+        <div class="avatar" id="user-initial">U</div>
+        <div class="notif-wrapper">
+          <button type="button" class="notif-bell-btn" id="notifBellBtn" aria-label="Notifications">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
+          </button>
+          <div class="notif-dropdown" id="notifDropdown">
+            <div class="notif-dropdown-head">
+              <strong>Notifications</strong>
+              <button type="button" id="notifMarkAllBtn">Mark all read</button>
+            </div>
+            <div class="notif-dropdown-list" id="notifDropdownList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-container">
+      
+      <!-- DASHBOARD TAB -->
+      <div id="dashboard-tab" class="view-section active">
+        <div class="dash-welcome-banner">
+          <div>
+            <h2>Welcome to Your Healthcare Support Portal</h2>
+            <p>Submit new support requests, track active cases, manage appointments, view your medical reports, and chat with our care team in one secure place.</p>
+          </div>
+          <div class="dash-welcome-actions">
+            <button type="button" class="btn-banner-light" onclick="openCreateTicketModal()">+ Submit New Request</button>
+            <button type="button" class="btn-banner-outline" onclick="document.querySelectorAll('.nav-links a')[2].click()">Book Appointment</button>
+          </div>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-title">Total Requests</div>
+            <div class="metric-value" id="dash-kpi-total">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">Active Cases</div>
+            <div class="metric-value" id="dash-kpi-active">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">Resolved Cases</div>
+            <div class="metric-value" id="dash-kpi-resolved">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">My Appointments</div>
+            <div class="metric-value" id="dash-kpi-appts">0</div>
+          </div>
+        </div>
+        <div class="overview-grid">
+          <div class="overview-card">
+            <h3>Recent Requests</h3>
+            <div id="dash-recent-requests">Loading...</div>
+            <button class="btn-secondary" style="margin-top:15px; width:100%;" onclick="document.querySelectorAll('.nav-links a')[1].click()">View All Requests</button>
+          </div>
+          <div class="overview-card">
+            <h3>Current Appointments</h3>
+            <div id="dash-appointments">Loading...</div>
+            <button class="btn-secondary" style="margin-top:15px; width:100%;" onclick="document.querySelectorAll('.nav-links a')[2].click()">View All Appointments</button>
+          </div>
+          <div class="overview-card">
+            <h3>Recent Messages</h3>
+            <div class="list-item"><span>No new messages.</span></div>
+            <button class="btn-secondary" style="margin-top:15px; width:100%;" onclick="document.querySelectorAll('.nav-links a')[3].click()">Go to Communication</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SERVICE REQUESTS TAB -->
+      <div id="requests-tab" class="view-section">
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-title">Active Requests</div>
+            <div class="metric-value" id="active-tickets-count">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">Resolved Requests</div>
+            <div class="metric-value" id="resolved-tickets-count">0</div>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div class="card-header">
+            <h2>My Service Requests</h2>
+            <button class="btn-primary" onclick="openCreateTicketModal()">+ Create Request</button>
+          </div>
+          <table class="data-table" id="tickets-table">
+            <thead>
+              <tr>
+                <th>Request ID</th>
+                <th>Subject</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Last Updated</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- APPOINTMENTS TAB -->
+      <div id="appointments-tab" class="view-section">
+        <div class="card-panel">
+          <div class="card-header">
+            <h2>My Appointments</h2>
+            <button class="btn-primary" onclick="openAppointmentModal()">+ Book Appointment</button>
+          </div>
+          <table class="data-table" id="appointments-table">
+            <thead>
+              <tr>
+                <th>Appointment ID</th>
+                <th>Date & Time</th>
+                <th>Doctor / Department</th>
+                <th>Total Fee</th>
+                <th>Status</th>
+                <th>Payment Slip</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="7" style="text-align:center;">No appointments found.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+
+
+      <!-- COMMUNICATION TAB -->
+      <div id="communication-tab" class="view-section">
+        <div class="card-panel" style="padding: 0; overflow: hidden;">
+          <div class="communication-layout" style="display: flex; height: 620px; background: #fff;">
+            <!-- Left Sidebar: Available Staff -->
+            <div style="width: 320px; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; background: #f8fafc;">
+              <div style="padding: 16px; border-bottom: 1px solid #e2e8f0; background: #fff;">
+                <h3 style="margin: 0 0 10px 0; font-size: 16px; color: #1e293b; font-weight: 600;">Patient Communication Center</h3>
+                <input type="text" id="commStaffSearch" placeholder="Search staff members..." style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;" onkeyup="filterCommStaffList(this.value)">
+              </div>
+              <div style="padding: 10px 16px; font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; background: #f1f5f9;">
+                Select Staff Member to Message
+              </div>
+              <div id="commStaffList" style="flex: 1; overflow-y: auto; padding: 8px;">
+                <p style="color: #64748b; text-align: center; padding: 20px;">Loading staff members...</p>
+              </div>
+            </div>
+
+            <!-- Right Area: Live Chat Window -->
+            <div style="flex: 1; display: flex; flex-direction: column; background: #ffffff;">
+              <!-- Header -->
+              <div id="commChatHeader" style="padding: 16px 20px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; background: #ffffff;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <div id="commHeaderAvatar" class="avatar" style="width: 42px; height: 42px; border-radius: 50%; background: #2563eb; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 16px;">💬</div>
+                  <div>
+                    <h4 id="commHeaderTitle" style="margin: 0; font-size: 15px; font-weight: 600; color: #0f172a;">Select a Staff Member</h4>
+                    <span id="commHeaderSub" style="font-size: 12px; color: #64748b;">Direct messaging with medical & support staff</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Message Window -->
+              <div id="commMessageWindow" style="flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #f8fafc;">
+                <div style="text-align: center; color: #94a3b8; margin: auto;">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                  <p style="margin-top: 10px;">Select a staff member from the left list to start or resume your conversation.</p>
+                </div>
+              </div>
+
+              <!-- Input Area -->
+              <div id="commInputBar" style="padding: 14px 20px; border-top: 1px solid #e2e8f0; display: flex; gap: 10px; background: #ffffff;">
+                <input type="text" id="commMessageInput" placeholder="Type your message here..." style="flex: 1; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;" onkeypress="if(event.key==='Enter') sendCommMessage()">
+                <button class="btn-primary" onclick="sendCommMessage()" style="padding: 10px 22px; font-weight: 600; border-radius: 8px; cursor: pointer;">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KNOWLEDGE BASE TAB -->
+      <div id="knowledge-tab" class="view-section">
+        <div class="card-panel">
+          <div class="card-header">
+            <h2>Knowledge Base & Self-Service</h2>
+            <div style="display:flex; gap:10px;">
+              <input type="text" id="kbSearchInput" placeholder="Search FAQs, policies..." style="padding: 8px 12px; border-radius:6px; border:1px solid #ccc;">
+            </div>
+          </div>
+          <div style="padding:24px; display: flex; gap: 24px; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 200px; max-width: 250px; border-right: 1px solid #eee; padding-right: 20px;">
+              <h3 style="margin-bottom:15px; color:#666; font-size:14px; text-transform:uppercase;">Categories</h3>
+              <div id="kb-cat-list">
+                Loading categories...
+              </div>
+            </div>
+            <div style="flex: 3; min-width: 300px;" id="kb-article-list">
+              <p>Loading knowledge base...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROFILE TAB -->
+      <div id="profile-tab" class="view-section">
+        <div class="card-panel">
+          <div class="card-header">
+            <h2>My Profile & Account Details</h2>
+          </div>
+          <div style="padding:24px; max-width:750px;">
+            <form id="patient-profile-form" onsubmit="event.preventDefault(); savePatientProfile();">
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                <div>
+                  <label style="display:block; margin-bottom:6px; font-weight:600; font-size:13px; color:#475569;">Medical Reference No / Patient ID (Locked)</label>
+                  <input type="text" id="prof-med-ref" readonly disabled style="width:100%; padding:10px 12px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:8px; color:#64748b; font-weight:600;">
+                </div>
+                <div>
+                  <label style="display:block; margin-bottom:6px; font-weight:600; font-size:13px; color:#475569;">Email Address</label>
+                  <input type="email" id="prof-email-input" style="width:100%; padding:10px 12px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; color:#0f172a;">
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                <div>
+                  <label style="display:block; margin-bottom:6px; font-weight:600; font-size:13px; color:#475569;">First Name</label>
+                  <input type="text" id="prof-fname-input" required style="width:100%; padding:10px 12px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; color:#0f172a;">
+                </div>
+                <div>
+                  <label style="display:block; margin-bottom:6px; font-weight:600; font-size:13px; color:#475569;">Last Name</label>
+                  <input type="text" id="prof-lname-input" required style="width:100%; padding:10px 12px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; color:#0f172a;">
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                <div>
+                  <label style="display:block; margin-bottom:6px; font-weight:600; font-size:13px; color:#475569;">Phone Number</label>
+                  <input type="text" id="prof-phone-input" style="width:100%; padding:10px 12px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; color:#0f172a;">
+                </div>
+                <div>
+                  <label style="display:block; margin-bottom:6px; font-weight:600; font-size:13px; color:#475569;">Gender</label>
+                  <select id="prof-gender-input" style="width:100%; padding:10px 12px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; color:#0f172a;">
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                <div>
+                  <label style="display:block; margin-bottom:6px; font-weight:600; font-size:13px; color:#475569;">Emergency Contact Name</label>
+                  <input type="text" id="prof-emergency-name" placeholder="e.g. John Doe (Brother)" style="width:100%; padding:10px 12px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; color:#0f172a;">
+                </div>
+                <div>
+                  <label style="display:block; margin-bottom:6px; font-weight:600; font-size:13px; color:#475569;">Emergency Contact Phone</label>
+                  <input type="text" id="prof-emergency-phone" placeholder="e.g. +1 555-0192" style="width:100%; padding:10px 12px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; color:#0f172a;">
+                </div>
+              </div>
+              <div style="margin-bottom: 20px;">
+                <label style="display:block; margin-bottom:6px; font-weight:600; font-size:13px; color:#475569;">Street / Residential Address</label>
+                <textarea id="prof-address-input" rows="2" style="width:100%; padding:10px 12px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; color:#0f172a; resize:vertical;"></textarea>
+              </div>
+              <button type="submit" class="btn-primary" style="padding:10px 24px; font-weight:600; border-radius:8px; cursor:pointer;">Save Profile Changes</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- PATIENT FEEDBACK TAB -->
+      <div id="feedback-tab" class="view-section">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h2 style="font-size:20px; color:var(--navy-950); margin:0 0 4px 0; font-weight:700;">Service Experience & Feedback</h2>
+            <p style="margin:0; font-size:13px; color:#64748b;">Share your feedback on resolved requests and review official responses from hospital care teams.</p>
+          </div>
+          <button class="btn-secondary" onclick="loadMyFeedback()" style="font-size:12.5px; padding:6px 14px;">↻ Refresh</button>
+        </div>
+
+        <!-- Metric summary chips -->
+        <div style="display:flex; gap:16px; margin-bottom:24px; flex-wrap:wrap;">
+          <div class="card-panel" style="flex:1; min-width:180px; padding:16px 20px; border-left:4px solid #f59e0b; margin:0;">
+            <div style="font-size:12px; color:#64748b; font-weight:600; text-transform:uppercase;">Awaiting Your Feedback</div>
+            <div id="fb-pending-count" style="font-size:24px; font-weight:700; color:#d97706; margin-top:4px;">0</div>
+            <div style="font-size:12px; color:#64748b; margin-top:2px;">Resolved requests to rate</div>
+          </div>
+          <div class="card-panel" style="flex:1; min-width:180px; padding:16px 20px; border-left:4px solid #0d9488; margin:0;">
+            <div style="font-size:12px; color:#64748b; font-weight:600; text-transform:uppercase;">Reviews Submitted</div>
+            <div id="fb-total-count" style="font-size:24px; font-weight:700; color:#0d9488; margin-top:4px;">0</div>
+            <div style="font-size:12px; color:#64748b; margin-top:2px;">Completed evaluations</div>
+          </div>
+          <div class="card-panel" style="flex:1; min-width:180px; padding:16px 20px; border-left:4px solid #3b82f6; margin:0;">
+            <div style="font-size:12px; color:#64748b; font-weight:600; text-transform:uppercase;">Average Given Rating</div>
+            <div id="fb-avg-score" style="font-size:24px; font-weight:700; color:#2563eb; margin-top:4px;">—</div>
+            <div style="font-size:12px; color:#64748b; margin-top:2px;">Hospital care score</div>
+          </div>
+        </div>
+
+        <!-- Section: My Feedback CRUD -->
+        <div class="card-panel">
+          <div class="card-header" style="border-bottom:1px solid #f1f5f9; padding-bottom:14px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+              <h3 style="margin:0; font-size:16px; color:#0f172a; font-weight:700; display:flex; align-items:center; gap:8px;">
+                <span>💬</span> My Feedback
+              </h3>
+              <p style="margin:4px 0 0 0; color:#64748b; font-size:13px;">Review, add, edit, or delete feedback for your resolved service requests and view care team replies.</p>
+            </div>
+            <button class="btn-primary" id="btn-add-feedback-trigger" onclick="openAddFeedbackModal()" style="display:flex; align-items:center; gap:6px; font-size:13px; padding:8px 16px; background:#0d9488; border-color:#0d9488;">
+              <span>+</span> Add Feedback
+            </button>
+          </div>
+
+          <!-- Action alert for feedback section (create/edit/delete results) -->
+          <div id="feedback-section-alert" style="display:none; padding:12px 16px; border-radius:8px; margin-bottom:16px; font-size:13.5px;"></div>
+
+          <!-- My Feedback Cards Container -->
+          <div id="my-feedback-list-container">
+            <div style="text-align:center; padding:30px; color:#64748b;">Loading your feedback...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PATIENT REPORTS TAB -->
+      <div id="reports-tab" class="view-section">
+        <div class="card-panel">
+          <div class="card-header" style="border-bottom:1px solid #f1f5f9; padding-bottom:14px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+              <h3 style="margin:0; font-size:16px; color:#0f172a; font-weight:700; display:flex; align-items:center; gap:8px;">
+                <span>📋</span> My Medical & Diagnostic Reports
+              </h3>
+              <p style="margin:4px 0 0 0; color:#64748b; font-size:13px;">View and securely download diagnostic, clinical, and laboratory reports issued by your care team.</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <input type="text" id="patient-report-search" placeholder="Filter reports by title or department..." oninput="filterPatientReports()" style="padding:8px 12px; font-size:13px; border:1px solid #cbd5e1; border-radius:8px; min-width:240px;">
+              <button class="btn-secondary" onclick="loadMyReports()" style="font-size:13px; padding:8px 14px;" title="Refresh reports list">
+                ↻ Refresh
+              </button>
+            </div>
+          </div>
+
+          <!-- Patient Reports Cards/List Container -->
+          <div id="patient-reports-container">
+            <div style="text-align:center; padding:30px; color:#64748b;">Loading your reports...</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Create Ticket Modal -->
+  <div class="modal-overlay" id="ticket-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Submit Service Request</h2>
+        <button class="btn-close" onclick="closeModal('ticket-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="create-ticket-form">
+          <div class="form-field">
+            <label>Patient ID</label>
+            <input type="text" id="t-patient-id" readonly style="background:#f9f9f9; border:1px solid #ddd; color:#888;">
+          </div>
+          <div class="form-field">
+            <label>Subject</label>
+            <input type="text" id="t-subject" required placeholder="Brief description of the issue">
+          </div>
+          <div class="form-field">
+            <label>Category</label>
+            <select id="t-category">
+              <option value="Appointment Issue">Appointment Issue</option>
+              <option value="Billing Problem">Billing Problem</option>
+              <option value="Laboratory Report Delay">Laboratory Report Delay</option>
+              <option value="Pharmacy Complaint">Pharmacy Complaint</option>
+              <option value="Emergency Assistance">Emergency Assistance</option>
+              <option value="Insurance Inquiry">Insurance Inquiry</option>
+              <option value="Medical Record Request">Medical Record Request</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Priority</label>
+            <select id="t-priority">
+              <option value="LOW">Low</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="HIGH">High</option>
+              <option value="URGENT">Urgent</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Description</label>
+            <textarea id="t-desc" required placeholder="Please provide more details..."></textarea>
+          </div>
+          <div class="form-field">
+            <label>Upload Document (Optional)</label>
+            <input type="file" id="t-file">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('ticket-modal')">Cancel</button>
+        <button class="btn-primary" onclick="submitTicket()">Submit Request</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Service Request Modal (Task 1) -->
+  <div class="modal-overlay" id="edit-ticket-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Edit Service Request</h2>
+        <button class="btn-close" onclick="closeModal('edit-ticket-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="edit-ticket-alert" style="display:none; padding:10px 14px; border-radius:8px; margin-bottom:15px; font-size:13.5px;"></div>
+        <form id="edit-ticket-form" onsubmit="event.preventDefault(); submitEditTicket();">
+          <input type="hidden" id="edit-t-id">
+          <div class="form-field">
+            <label>Request ID</label>
+            <input type="text" id="edit-t-ref" readonly style="background:#f9f9f9; border:1px solid #ddd; color:#888;">
+          </div>
+          <div class="form-field">
+            <label>Title / Subject *</label>
+            <input type="text" id="edit-t-subject" required placeholder="Subject of your request">
+          </div>
+          <div class="form-field">
+            <label>Category</label>
+            <select id="edit-t-category">
+              <option value="Appointment Issue">Appointment Issue</option>
+              <option value="Billing Problem">Billing Problem</option>
+              <option value="Laboratory Report Delay">Laboratory Report Delay</option>
+              <option value="Pharmacy Complaint">Pharmacy Complaint</option>
+              <option value="Emergency Assistance">Emergency Assistance</option>
+              <option value="Insurance Inquiry">Insurance Inquiry</option>
+              <option value="Medical Record Request">Medical Record Request</option>
+              <option value="General Inquiry">General Inquiry</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Priority</label>
+            <select id="edit-t-priority">
+              <option value="LOW">Low</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="HIGH">High</option>
+              <option value="URGENT">Urgent</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Description *</label>
+            <textarea id="edit-t-desc" required rows="4" placeholder="Detailed description..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('edit-ticket-modal')">Cancel</button>
+        <button class="btn-primary" id="btn-save-edit-ticket" onclick="submitEditTicket()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback Modal -->
+  <div class="modal-overlay" id="feedback-modal">
+    <div class="modal" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2 id="feedback-modal-title">Add Service Feedback</h2>
+        <button class="btn-close" onclick="closeModal('feedback-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="feedback-modal-alert" style="display:none; padding:10px 14px; border-radius:6px; margin-bottom:14px; font-size:13px;"></div>
+        <form id="feedback-form" onsubmit="event.preventDefault(); submitFeedback();">
+          <input type="hidden" id="fb-feedback-id" value="">
+          <input type="hidden" id="fb-request-id" value="">
+          
+          <!-- Create Mode: Text Input for Service Request ID / Number -->
+          <div id="fb-request-input-group" class="form-field" style="margin-bottom:16px;">
+            <label for="fb-request-input" style="display:block; font-weight:600; margin-bottom:6px; color:#334155;">Service Request ID / Number *</label>
+            <input type="text" id="fb-request-input" placeholder="e.g. REQ-001 or 1" style="width:100%; border:1px solid #cbd5e1; border-radius:6px; padding:9px 12px; font-size:13.5px; background:#ffffff; box-sizing:border-box;">
+            <div id="fb-request-input-error" style="display:none; color:#ef4444; font-size:12.5px; margin-top:5px; font-weight:500;"></div>
+            <div style="font-size:12px; color:#64748b; margin-top:4px;">Enter the ID or reference number of your resolved or closed service request.</div>
+          </div>
+
+          <!-- Edit Mode: Read-Only Service Request Display -->
+          <div id="fb-request-readonly-group" style="display:none; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-bottom:16px;">
+            <div style="font-size:12px; color:#64748b; font-weight:600; text-transform:uppercase;">Service Request</div>
+            <div id="fb-request-readonly-title" style="font-size:14px; font-weight:700; color:#1e293b; margin-top:2px;">Medical Records Transfer</div>
+            <div id="fb-request-readonly-dept" style="font-size:12px; color:#64748b; margin-top:2px;"></div>
+          </div>
+
+          <div class="form-field" style="margin-bottom:18px;">
+            <label style="display:block; font-weight:600; margin-bottom:6px; color:#334155;">Rating *</label>
+            <div class="star-rating-selector" style="display:flex; gap:8px; align-items:center;">
+              <span class="star-btn" data-val="1" onclick="setFeedbackRating(1)" style="font-size:28px; color:#f59e0b; cursor:pointer; transition:transform 0.1s;">★</span>
+              <span class="star-btn" data-val="2" onclick="setFeedbackRating(2)" style="font-size:28px; color:#f59e0b; cursor:pointer; transition:transform 0.1s;">★</span>
+              <span class="star-btn" data-val="3" onclick="setFeedbackRating(3)" style="font-size:28px; color:#f59e0b; cursor:pointer; transition:transform 0.1s;">★</span>
+              <span class="star-btn" data-val="4" onclick="setFeedbackRating(4)" style="font-size:28px; color:#f59e0b; cursor:pointer; transition:transform 0.1s;">★</span>
+              <span class="star-btn" data-val="5" onclick="setFeedbackRating(5)" style="font-size:28px; color:#f59e0b; cursor:pointer; transition:transform 0.1s;">★</span>
+              <span id="fb-rating-text" style="margin-left:10px; font-size:13px; font-weight:600; color:#0d9488;">5 - Excellent</span>
+            </div>
+            <input type="hidden" id="fb-rating-value" value="5">
+          </div>
+
+          <div class="form-field">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <label style="font-weight:600; color:#334155;">Comments (Optional)</label>
+              <span id="fb-char-count" style="font-size:11px; color:#94a3b8;">0 / 1000</span>
+            </div>
+            <textarea id="fb-comment" rows="4" maxlength="1000" placeholder="Tell us how we did, what went well, or what could be improved..." style="width:100%; border:1px solid #cbd5e1; border-radius:6px; padding:10px; font-size:13.5px; resize:vertical;" oninput="updateFbCharCount()"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('feedback-modal')">Cancel</button>
+        <button type="button" class="btn-primary" id="btn-submit-feedback" onclick="submitFeedback()" style="background:#0d9488; border-color:#0d9488;">Submit Feedback</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Appointment Modal -->
+  <div class="modal-overlay" id="appointment-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Book Appointment</h2>
+        <button class="btn-close" onclick="closeModal('appointment-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="create-appointment-form">
+          <div class="form-field">
+            <label>Patient ID</label>
+            <input type="text" id="a-patient-id" readonly style="background:#f9f9f9; border:1px solid #ddd; color:#888;">
+          </div>
+          <div class="form-field">
+            <label>Department</label>
+            <select id="a-department" required>
+              <option value="">Select Department</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Doctor</label>
+            <select id="a-doctor" required>
+              <option value="">Select Doctor</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Date</label>
+            <input type="date" id="a-date" required>
+          </div>
+          <div class="form-field">
+            <label>Time</label>
+            <input type="time" id="a-time" required>
+          </div>
+          <div class="form-field">
+            <label>Reason for Appointment</label>
+            <input type="text" id="a-reason" required placeholder="E.g., Follow-up, Checkup">
+          </div>
+          <div class="form-field">
+            <label>Additional Notes</label>
+            <textarea id="a-notes" placeholder="Any additional information..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('appointment-modal')">Cancel</button>
+        <button class="btn-primary" onclick="submitAppointment()">Book Appointment</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Appointment Detail Modal -->
+  <div class="modal-overlay" id="appt-detail-modal">
+    <div class="modal" style="max-width: 620px;">
+      <div class="modal-header">
+        <h2 id="adm-ref">Appointment Details</h2>
+        <button class="btn-close" onclick="closeModal('appt-detail-modal')">&times;</button>
+      </div>
+      <div class="modal-body" id="adm-body">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="modal-footer" id="adm-footer">
+        <button class="btn-secondary" onclick="closeModal('appt-detail-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Case View Panel -->
+  <div class="panel-backdrop" id="case-backdrop" onclick="closeCasePanel()"></div>
+  <div class="slide-panel" id="case-panel">
+    <div class="panel-header">
+      <div>
+        <h2 id="cp-title">REQ000</h2>
+        <div style="margin-top:5px; font-size:12px;">
+          <span id="cp-status" class="status-badge status-pending">NEW</span>
+          <span id="cp-priority" style="margin-left:10px; font-weight:bold; color:white;">LOW</span>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeCasePanel()">&times;</button>
+    </div>
+    <div class="panel-tabs">
+      <button class="active" onclick="showCpTab('details', this)">Details</button>
+      <button onclick="showCpTab('timeline', this)">Timeline</button>
+      <button onclick="showCpTab('docs', this)">Documents</button>
+    </div>
+    <div class="panel-content">
+      
+      <!-- Details Tab -->
+      <div id="cp-details" class="tab-pane active">
+        <h3 id="cp-subject" style="margin-top:0;">Subject</h3>
+        <p><strong>Category:</strong> <span id="cp-category">Category</span></p>
+        <p><strong>Department:</strong> <span id="cp-dept">Dept</span></p>
+        <p><strong>Assigned To:</strong> <span id="cp-staff">Staff</span></p>
+        <p><strong>Created At:</strong> <span id="cp-created">Date</span></p>
+        
+        <div style="background:#f9f9f9; padding:15px; border-radius:8px; margin: 15px 0;">
+          <strong>Description:</strong><br>
+          <p id="cp-desc" style="white-space: pre-wrap; font-size:14px;"></p>
+        </div>
+        
+        <div id="cp-resolution-box" style="display:none; background:#e8f5e9; padding:15px; border-radius:8px; margin: 15px 0; border: 1px solid #c8e6c9;">
+          <strong style="color:#2e7d32;">Resolution:</strong><br>
+          <p id="cp-resolution-text" style="white-space: pre-wrap; font-size:14px; margin-bottom:0;"></p>
+        </div>
+
+        <!-- Feedback Display in Case Panel -->
+        <div id="cp-feedback-box" style="display:none; background:#fffbeb; border:1px solid #fef3c7; border-radius:8px; padding:15px; margin:15px 0;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong style="color:#b45309; display:flex; align-items:center; gap:6px;">
+              ⭐ Your Feedback <span id="cp-fb-edited-badge" style="display:none; font-size:11px; background:#fde68a; color:#92400e; padding:2px 6px; border-radius:4px;">Edited</span>
+            </strong>
+            <button id="cp-btn-edit-fb" class="btn-secondary" style="padding:3px 10px; font-size:12px; background:#fff; border-color:#d97706; color:#b45309;">Edit Feedback</button>
+          </div>
+          <div id="cp-fb-stars" style="color:#f59e0b; font-size:18px; margin-bottom:4px;">★★★★★</div>
+          <p id="cp-fb-comment" style="font-size:13.5px; color:#475569; margin:4px 0 0 0; white-space:pre-wrap;"></p>
+        </div>
+
+        <div id="cp-give-feedback-box" style="display:none; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:12px 15px; margin:15px 0; align-items:center; justify-content:space-between;">
+          <span style="font-size:13px; color:#166534; font-weight:600;">Request completed! How was your experience?</span>
+          <button id="cp-btn-give-fb" class="btn-primary" style="padding:5px 14px; font-size:12.5px; background:#10b981; border-color:#059669;">⭐ Give Feedback</button>
+        </div>
+
+        <div id="cp-actions" style="margin-top: 20px; display:flex; gap:10px;">
+          <button class="btn-primary" onclick="editCase()" id="btn-edit-case">Edit Details</button>
+          <button class="btn-secondary" onclick="deleteCase()" id="btn-del-case" style="background:#ffebee; color:#c62828; border:1px solid #ffcdd2;">Delete Request</button>
+          <button class="btn-secondary" onclick="reopenCase()" id="btn-reopen-case" style="display:none;">Reopen Case</button>
+        </div>
+      </div>
+
+      <!-- Timeline Tab -->
+      <div id="cp-timeline" class="tab-pane">
+        <div id="timeline-container">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Documents Tab -->
+      <div id="cp-docs" class="tab-pane">
+        <div style="margin-bottom:20px;">
+          <input type="file" id="file-upload" style="display:block; margin-bottom:10px;">
+          <button class="btn-primary" onclick="uploadDocument()" id="btn-upload">Upload Document</button>
+        </div>
+        <h4>Uploaded Files</h4>
+        <ul id="doc-list" style="list-style:none; padding:0;">
+          <!-- Populated by JS -->
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="kb-article-modal">
+    <div class="modal" style="max-width: 800px;">
+      <div class="modal-header">
+        <h2 id="kb-article-title">Article Title</h2>
+        <button class="btn-close" onclick="closeModal('kb-article-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="kb-article-meta" style="font-size:12px; color:#666; margin-bottom:20px; padding-bottom:10px; border-bottom:1px solid #eee;"></div>
+        <div id="kb-article-content" style="font-size:15px; line-height:1.6; color:#333; white-space:pre-wrap;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentTicketId = null;
+
+    const API_HEADERS = {
+      'Content-Type': 'application/json',
+      'X-User-Id': localStorage.getItem('userToken') 
+    };
+
+    let userId = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if(localStorage.getItem('userRole') !== 'PATIENT') {
+        window.location.href = 'login.html';
+        return;
+      }
+      
+      const userName = localStorage.getItem('userName') || 'Patient';
+      document.getElementById('user-name-display').textContent = userName;
+      document.getElementById('user-initial').textContent = userName.charAt(0).toUpperCase();
+
+      try {
+        const token = localStorage.getItem('userToken');
+        userId = token;
+        API_HEADERS['X-User-Id'] = userId;
+        
+        await fetchUserInfo();
+        await loadTickets();
+      } catch (e) {
+        console.error(e);
+      }
+    });
+
+    async function fetchUserInfo() {
+        try {
+            const profile = await Api.getUserProfile();
+            const formattedId = profile.medicalRefNo || ("PAT" + String(profile.patientId || profile.userId).padStart(3, '0'));
+            
+            document.getElementById('patient-id-display').textContent = "ID: " + formattedId;
+            document.getElementById('user-name-display').textContent = `${profile.firstName || ''} ${profile.lastName || ''}`.trim() || 'Patient';
+            document.getElementById('user-initial').textContent = (profile.firstName ? profile.firstName[0] : 'P').toUpperCase();
+
+            // Populate Profile Form (Medical Ref No is Locked)
+            if (document.getElementById('prof-med-ref')) document.getElementById('prof-med-ref').value = formattedId;
+            if (document.getElementById('prof-email-input')) document.getElementById('prof-email-input').value = profile.email || '';
+            if (document.getElementById('prof-fname-input')) document.getElementById('prof-fname-input').value = profile.firstName || '';
+            if (document.getElementById('prof-lname-input')) document.getElementById('prof-lname-input').value = profile.lastName || '';
+            if (document.getElementById('prof-phone-input')) document.getElementById('prof-phone-input').value = profile.phone || '';
+            if (document.getElementById('prof-gender-input')) document.getElementById('prof-gender-input').value = profile.gender || 'Male';
+            if (document.getElementById('prof-emergency-name')) document.getElementById('prof-emergency-name').value = profile.contactName || '';
+            if (document.getElementById('prof-emergency-phone')) document.getElementById('prof-emergency-phone').value = profile.contactPhone || '';
+            if (document.getElementById('prof-address-input')) document.getElementById('prof-address-input').value = profile.address || profile.street || '';
+        } catch(e) {
+            console.error("Profile load error:", e);
+        }
+    }
+
+    async function savePatientProfile() {
+        const dto = {
+            firstName: document.getElementById('prof-fname-input').value,
+            lastName: document.getElementById('prof-lname-input').value,
+            phone: document.getElementById('prof-phone-input').value,
+            gender: document.getElementById('prof-gender-input').value,
+            contactName: document.getElementById('prof-emergency-name').value,
+            contactPhone: document.getElementById('prof-emergency-phone').value,
+            address: document.getElementById('prof-address-input').value
+        };
+
+        try {
+            const updated = await Api.updateUserProfile(dto);
+            alert("Profile updated successfully!");
+            fetchUserInfo();
+        } catch(e) {
+            alert("Could not save profile: " + e.message);
+        }
+    }
+
+    function showTab(tabId, btn) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-links a').forEach(el => el.classList.remove('active'));
+      
+      const target = document.getElementById(tabId + '-tab');
+      if (target) target.classList.add('active');
+      if (btn) btn.classList.add('active');
+
+      if (tabId === 'communication') {
+        if (typeof initPatientCommCenter === 'function') {
+          initPatientCommCenter();
+        }
+      } else if (tabId === 'knowledge') {
+        fetchArticles();
+      } else if (tabId === 'feedback') {
+        loadMyFeedback();
+      } else if (tabId === 'reports') {
+        loadMyReports();
+      }
+    }
+
+    async function loadTickets() {
+      try {
+        const res = await fetch('/api/tickets', { headers: API_HEADERS });
+        if(!res.ok) return;
+        const tickets = await res.json();
+
+        // Preload patient's existing feedback map
+        let myFeedbackMap = new Map();
+        try {
+          const fbList = await Api.getMyFeedback();
+          if (Array.isArray(fbList)) {
+            fbList.forEach(f => myFeedbackMap.set(Number(f.serviceRequestId), f));
+          }
+        } catch (e) {
+          console.warn("Could not preload feedback", e);
+        }
+        
+        const tbody = document.querySelector('#tickets-table tbody');
+        if (tbody) tbody.innerHTML = '';
+        
+        let active = 0, resolved = 0;
+        let dashRecentHTML = '';
+
+        tickets.forEach((t, index) => {
+          if(t.statusName && (t.statusName.toLowerCase() === 'resolved' || t.statusName.toLowerCase() === 'closed')) resolved++;
+          else active++;
+
+          let statusClass = 'status-pending';
+          if(t.statusName && t.statusName.toLowerCase() === 'open') statusClass = 'status-open';
+          if(t.statusName && (t.statusName.toLowerCase() === 'resolved' || t.statusName.toLowerCase() === 'closed')) statusClass = 'status-resolved';
+
+          const reqId = t.reqRefNo || ('REQ' + String(t.ticketId).padStart(3, '0'));
+
+          if (tbody) {
+            const isClosed = t.statusName && (t.statusName.toLowerCase() === 'resolved' || t.statusName.toLowerCase() === 'closed');
+            const fb = myFeedbackMap.get(Number(t.ticketId));
+
+            let actionBtns = `<button onclick="viewTicket(${t.ticketId})" class="btn-secondary" style="padding:4px 10px; font-size:12px; margin-right:5px;">View Details</button>`;
+            if (!isClosed) {
+              actionBtns += `<button onclick="openEditTicketModal(${t.ticketId})" class="btn-primary" style="padding:4px 10px; font-size:12px; background:#0d9488; border-color:#0d9488;">Edit</button>`;
+            } else {
+              if (fb) {
+                const commentEscaped = escapeHtml(fb.comment || '').replace(/'/g, "\\'");
+                const subjectEscaped = escapeHtml(t.subject || '').replace(/'/g, "\\'");
+                actionBtns += `<button onclick="openEditFeedbackModal(${fb.id}, ${t.ticketId}, ${fb.rating}, '${commentEscaped}', '${subjectEscaped}')" class="btn-secondary" style="padding:4px 10px; font-size:12px; background:#fffbeb; color:#b45309; border-color:#f59e0b;" title="Edit your feedback">★ ${fb.rating}/5 Edit Feedback${fb.edited ? ' <small style="opacity:0.8;">(Edited)</small>' : ''}</button>`;
+              } else {
+                const subjectEscaped = escapeHtml(t.subject || '').replace(/'/g, "\\'");
+                actionBtns += `<button onclick="openGiveFeedbackModal(${t.ticketId}, '${subjectEscaped}')" class="btn-primary" style="padding:4px 10px; font-size:12px; background:#f59e0b; border-color:#d97706;" title="Give feedback for resolved request">⭐ Give Feedback</button>`;
+              }
+            }
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td><strong>${reqId}</strong></td>
+              <td>${escapeHtml(t.subject)}</td>
+              <td><span class="status-badge ${statusClass}">${t.statusName || 'Pending'}</span></td>
+              <td>${t.priorityLevel || 'Normal'}</td>
+              <td>${new Date(t.createdAt).toLocaleDateString()}</td>
+              <td style="white-space:nowrap;">
+                ${actionBtns}
+              </td>
+            `;
+            tbody.appendChild(tr);
+          }
+
+          // Populate Dashboard tab snippets
+          if (index < 3) {
+             dashRecentHTML += `<div class="list-item"><span>${reqId} - ${escapeHtml(t.subject)}</span> <span class="status-badge ${statusClass}" style="transform: scale(0.8);">${t.statusName}</span></div>`;
+          }
+        });
+
+        if(tickets.length === 0 && tbody) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No requests found.</td></tr>';
+          dashRecentHTML = '<div class="list-item"><span>No recent requests.</span></div>';
+        }
+
+        const activeCountEl = document.getElementById('active-tickets-count');
+        if (activeCountEl) activeCountEl.textContent = active;
+
+        const resolvedCountEl = document.getElementById('resolved-tickets-count');
+        if (resolvedCountEl) resolvedCountEl.textContent = resolved;
+
+        const dkTotal = document.getElementById('dash-kpi-total');
+        if (dkTotal) dkTotal.textContent = tickets.length;
+        const dkActive = document.getElementById('dash-kpi-active');
+        if (dkActive) dkActive.textContent = active;
+        const dkResolved = document.getElementById('dash-kpi-resolved');
+        if (dkResolved) dkResolved.textContent = resolved;
+        
+        const recentEl = document.getElementById('dash-recent-requests');
+        if (recentEl) recentEl.innerHTML = dashRecentHTML || '<div class="list-item"><span>No recent requests.</span></div>';
+
+        // Load appointments for dashboard as well
+        loadAppointments();
+      } catch(e) {
+        console.error("Failed to load tickets", e);
+      }
+    }
+
+    async function loadAppointments() {
+        try {
+            let pId = parseInt(userId);
+            const textId = document.getElementById('patient-id-display').textContent;
+            if (textId && textId.includes('PAT')) {
+                pId = parseInt(textId.replace(/\D/g, ''));
+            }
+            
+            const res = await fetch('/api/appointments/patient/' + pId, { headers: API_HEADERS });
+            let dashAptHTML = '';
+            const tbody = document.querySelector('#appointments-table tbody');
+            if (tbody) tbody.innerHTML = '';
+
+            if(res.ok) {
+                const appts = await res.json();
+                const dkAppts = document.getElementById('dash-kpi-appts');
+                if (dkAppts) dkAppts.textContent = Array.isArray(appts) ? appts.length : 0;
+                appts.forEach((a, idx) => {
+                    const aptId = a.aptRefNo || ('APT' + String(a.appointmentId).padStart(3, '0'));
+                    if (tbody) {
+                        const tr = document.createElement('tr');
+                        const canCancel = (a.status === 'PENDING' || a.status === 'CONFIRMED');
+                        tr.innerHTML = `
+                            <td><strong>${aptId}</strong></td>
+                            <td>${a.appointmentDate} <br/> <small style="color:#64748b;">${a.appointmentTime || ''}</small></td>
+                            <td>Dr. ${escapeHtml(a.doctorName || 'Assigned Doctor')} <br/> <small style="color:#64748b;">${escapeHtml(a.departmentName || 'Clinical')}</small></td>
+                            <td><strong>LKR ${a.totalPrice || 0}</strong></td>
+                            <td><span class="status-badge status-${(a.status || 'pending').toLowerCase()}">${a.status || 'PENDING'}</span></td>
+                            <td>
+                              ${a.paymentSlip 
+                                 ? `<a href="/api/uploads/${a.paymentSlip}" target="_blank" style="color:#0d9488; font-weight:600; font-size:12px;">📄 View Slip</a>`
+                                 : `<span style="color:#94a3b8; font-size:12px;">Not uploaded</span>`
+                              }
+                            </td>
+                            <td>
+                              <button onclick="viewAppointmentDetail(${a.appointmentId})" class="btn-primary" style="padding:4px 10px; font-size:12px; margin-right:4px;">View Details</button>
+                              ${canCancel ? `<button onclick="cancelAppointment(${a.appointmentId})" class="btn-secondary" style="padding:4px 8px; font-size:12px; color:#e11d48; border-color:#fecdd3;">Cancel</button>` : ''}
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    }
+
+                    if(idx < 3) {
+                        dashAptHTML += `<div class="list-item"><span>${a.appointmentDate}</span> <span>Dr. ${escapeHtml(a.doctorName || 'Doctor')}</span></div>`;
+                    }
+                });
+                
+                if(appts.length === 0 && tbody) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No appointments found.</td></tr>';
+                }
+            } else if (tbody) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No appointments found.</td></tr>';
+            }
+            const dashAptEl = document.getElementById('dash-appointments');
+            if (dashAptEl) dashAptEl.innerHTML = dashAptHTML || '<div class="list-item"><span>No current appointments.</span></div>';
+        } catch(e) {
+            console.error(e);
+            const dashAptEl = document.getElementById('dash-appointments');
+            if (dashAptEl) dashAptEl.innerHTML = '<div class="list-item"><span>Could not load appointments.</span></div>';
+        }
+    }
+
+    async function viewAppointmentDetail(apptId) {
+      try {
+        const res = await fetch(`/api/appointments/${apptId}`, { headers: API_HEADERS });
+        if(!res.ok) throw new Error("Could not load appointment details.");
+        const a = await res.json();
+        const aptRef = a.aptRefNo || ('APT' + String(a.appointmentId).padStart(3, '0'));
+        
+        document.getElementById('adm-ref').textContent = `Appointment ${aptRef}`;
+        
+        const slipSection = a.paymentSlip
+          ? `<div style="margin-top:12px; padding:12px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px;">
+               <div style="font-size:12px; font-weight:700; color:#166534; margin-bottom:4px; text-transform:uppercase;">Verified Payment Slip</div>
+               <a href="/api/uploads/${a.paymentSlip}" target="_blank" style="color:#0d9488; font-weight:600; text-decoration:underline; font-size:13px; display:inline-flex; align-items:center; gap:6px;">📄 View Payment Document (${escapeHtml(a.paymentSlip)})</a>
+             </div>`
+          : `<div style="margin-top:12px; padding:12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px;">
+               <div style="font-size:12px; font-weight:700; color:#1e40af; margin-bottom:6px; text-transform:uppercase;">Upload Payment Slip / Receipt</div>
+               <div style="display:flex; gap:8px;">
+                 <input type="file" id="modal-slip-${a.appointmentId}" style="font-size:12px; flex:1;" accept="image/*,.pdf">
+                 <button class="btn-primary" style="padding:5px 12px; font-size:12px;" onclick="uploadModalSlip(${a.appointmentId})">Upload Slip</button>
+               </div>
+             </div>`;
+
+        const canCancel = (a.status === 'PENDING' || a.status === 'CONFIRMED');
+
+        document.getElementById('adm-body').innerHTML = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px;">
+            <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;">
+              <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Doctor & Department</div>
+              <div style="font-size:14px; font-weight:600; color:#0f172a; margin-top:2px;">Dr. ${escapeHtml(a.doctorName || 'Assigned Doctor')}</div>
+              <div style="font-size:12px; color:#64748b;">${escapeHtml(a.departmentName || 'Clinical')}</div>
+            </div>
+            <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;">
+              <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Date & Time</div>
+              <div style="font-size:14px; font-weight:600; color:#0f172a; margin-top:2px;">${a.appointmentDate}</div>
+              <div style="font-size:12px; color:#64748b;">${a.appointmentTime || 'Scheduled'}</div>
+            </div>
+          </div>
+
+          <div style="background:#f8fafc; padding:14px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:16px;">
+            <div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:8px; text-transform:uppercase;">Pricing & Payment Breakdown</div>
+            <div style="display:flex; justify-content:space-between; font-size:13px; color:#475569; margin-bottom:4px;">
+              <span>Doctor Fee:</span> <strong>LKR ${a.doctorFee || 0}</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:13px; color:#475569; margin-bottom:4px;">
+              <span>Channeling Fee:</span> <strong>LKR ${a.channelingFee || 0}</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:14px; color:#0f172a; padding-top:6px; border-top:1px dashed #cbd5e1;">
+              <span>Total Price:</span> <strong style="color:#059669; font-size:15px;">LKR ${a.totalPrice || 0}</strong>
+            </div>
+            <div style="margin-top:6px; font-size:12px; color:#64748b;">
+              Status: <span class="status-badge status-${(a.status || 'pending').toLowerCase()}">${a.status || 'PENDING'}</span>
+              • Payment: <strong style="color:#2563eb;">${a.paymentStatus || 'PENDING'}</strong>
+            </div>
+            ${slipSection}
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:4px;">Reason for Visit</div>
+            <div style="background:#f8fafc; padding:10px; border-radius:6px; font-size:13px; color:#1e293b; border:1px solid #e2e8f0;">${escapeHtml(a.reasonForVisit || a.reason || 'General medical checkup')}</div>
+          </div>
+          ${a.notes ? `
+          <div>
+            <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:4px;">Special Notes</div>
+            <div style="background:#f8fafc; padding:10px; border-radius:6px; font-size:13px; color:#1e293b; border:1px solid #e2e8f0;">${escapeHtml(a.notes)}</div>
+          </div>` : ''}
+        `;
+
+        document.getElementById('adm-footer').innerHTML = `
+          ${canCancel ? `<button class="btn-secondary" style="color:#e11d48; border-color:#fecdd3;" onclick="cancelAppointment(${a.appointmentId})">Cancel Appointment</button>` : ''}
+          <button class="btn-secondary" onclick="closeModal('appt-detail-modal')">Close</button>
+        `;
+
+        document.getElementById('appt-detail-modal').classList.add('active');
+      } catch(e) {
+        alert("Could not load appointment details: " + e.message);
+      }
+    }
+
+    async function cancelAppointment(apptId) {
+      if(!confirm("Are you sure you want to cancel this appointment?")) return;
+      try {
+        const res = await fetch(`/api/appointments/${apptId}/status?status=CANCELLED`, {
+          method: 'PATCH',
+          headers: API_HEADERS
+        });
+        if(res.ok) {
+          alert("Appointment cancelled successfully.");
+          closeModal('appt-detail-modal');
+          loadAppointments();
+        } else {
+          alert("Failed to cancel appointment.");
+        }
+      } catch(e) {
+        alert("Error cancelling appointment: " + e.message);
+      }
+    }
+
+    async function uploadModalSlip(apptId) {
+      const fileInput = document.getElementById(`modal-slip-${apptId}`);
+      if(!fileInput || !fileInput.files || fileInput.files.length === 0) {
+        alert("Please select a file to upload.");
+        return;
+      }
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+      try {
+        const res = await fetch(`/api/appointments/${apptId}/payment-slip`, {
+          method: 'POST',
+          headers: { 'X-User-Id': String(userId) },
+          body: formData
+        });
+        if(res.ok) {
+          alert("Payment slip uploaded successfully!");
+          viewAppointmentDetail(apptId);
+          loadAppointments();
+        } else {
+          alert("Failed to upload payment slip.");
+        }
+      } catch(e) {
+        alert("Error uploading slip: " + e.message);
+      }
+    }
+    
+    async function uploadPaymentSlip(appointmentId) {
+      const fileInput = document.getElementById('slip-file-' + appointmentId);
+      if(!fileInput || !fileInput.files || fileInput.files.length === 0) {
+        alert("Please select a payment slip file first.");
+        return;
+      }
+      
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+
+      try {
+        const res = await fetch(`/api/appointments/${appointmentId}/payment-slip`, {
+          method: 'POST',
+          headers: { 'X-User-Id': localStorage.getItem('userToken') }, 
+          body: formData
+        });
+        
+        if(res.ok) {
+          alert("Payment slip uploaded successfully.");
+          loadAppointments();
+        } else {
+          alert("Failed to upload payment slip.");
+        }
+      } catch(e) { 
+        console.error(e); 
+        alert("Error uploading slip.");
+      }
+    }
+    function openCreateTicketModal() {
+      let patientId = parseInt(userId);
+      const textId = document.getElementById('patient-id-display').textContent;
+      if (textId && textId.includes('PAT')) {
+          patientId = parseInt(textId.replace(/\D/g, ''));
+      }
+      document.getElementById('t-patient-id').value = patientId;
+      document.getElementById('ticket-modal').classList.add('active');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    async function submitTicket() {
+      const subject = document.getElementById('t-subject').value;
+      const desc = document.getElementById('t-desc').value;
+      const cat = document.getElementById('t-category').value;
+      const prio = document.getElementById('t-priority').value;
+      const patientId = parseInt(document.getElementById('t-patient-id').value);
+
+      if(!subject || !desc) {
+        alert("Please fill all required fields.");
+        return;
+      }
+
+      const payload = {
+        subject: subject,
+        description: desc,
+        categoryName: cat,
+        priorityLevel: prio,
+        patientId: patientId
+      };
+
+      try {
+        const res = await fetch('/api/tickets', {
+          method: 'POST',
+          headers: API_HEADERS,
+          body: JSON.stringify(payload)
+        });
+
+        if(res.ok) {
+          const createdTicket = await res.json();
+          
+          // Check for file upload
+          const fileInput = document.getElementById('t-file');
+          if (fileInput.files && fileInput.files.length > 0) {
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+            try {
+              await fetch(`/api/tickets/${createdTicket.ticketId}/attachments`, {
+                method: 'POST',
+                headers: { 'X-User-Id': localStorage.getItem('userToken') }, 
+                body: formData
+              });
+            } catch(uploadErr) {
+              console.error("Document upload failed", uploadErr);
+              alert('Request created, but document upload failed.');
+            }
+          }
+
+          alert('Request created successfully!');
+          closeModal('ticket-modal');
+          document.getElementById('create-ticket-form').reset();
+          loadTickets();
+        } else {
+          const errData = await res.text();
+          console.error(errData);
+          alert('Failed to create request.');
+        }
+      } catch(e) {
+        console.error(e);
+        alert('An error occurred.');
+      }
+    }
+
+    async function openAppointmentModal() {
+      let patientId = parseInt(userId);
+      const textId = document.getElementById('patient-id-display').textContent;
+      if (textId && textId.includes('PAT')) {
+          patientId = parseInt(textId.replace(/\D/g, ''));
+      }
+      document.getElementById('a-patient-id').value = patientId;
+
+      try {
+        const resDept = await fetch('/api/departments', { headers: API_HEADERS });
+        if(resDept.ok) {
+            const depts = await resDept.json();
+            const deptSelect = document.getElementById('a-department');
+            deptSelect.innerHTML = '<option value="">Select Department</option>';
+            depts.forEach(d => {
+                deptSelect.innerHTML += `<option value="${d.departmentId}">${d.name}</option>`;
+            });
+        }
+      } catch(e) { console.error("Error loading depts", e); }
+
+      try {
+        const resDoc = await fetch('/api/doctors', { headers: API_HEADERS });
+        if(resDoc.ok) {
+            const docs = await resDoc.json();
+            const docSelect = document.getElementById('a-doctor');
+            docSelect.innerHTML = '<option value="">Select Doctor</option>';
+            docs.forEach(d => {
+                docSelect.innerHTML += `<option value="${d.doctorId}">${d.fullName || (d.firstName + ' ' + d.lastName)} (${d.departmentName || d.specialization || 'General'})</option>`;
+            });
+        }
+      } catch(e) { console.error("Error loading doctors", e); }
+
+      document.getElementById('appointment-modal').classList.add('active');
+    }
+
+    async function submitAppointment() {
+      const patientId = parseInt(document.getElementById('a-patient-id').value);
+      const departmentId = document.getElementById('a-department').value;
+      const doctorId = document.getElementById('a-doctor').value;
+      const date = document.getElementById('a-date').value;
+      const time = document.getElementById('a-time').value;
+      const reason = document.getElementById('a-reason').value;
+      const notes = document.getElementById('a-notes').value;
+
+      if(!departmentId || !doctorId || !date || !time || !reason) {
+        alert("Please fill all required fields.");
+        return;
+      }
+
+      const formattedTime = time.length === 5 ? time + ":00" : time;
+
+      const payload = {
+        patientId: patientId,
+        departmentId: parseInt(departmentId),
+        doctorId: parseInt(doctorId),
+        appointmentDate: date,
+        appointmentTime: formattedTime,
+        reasonForVisit: reason,
+        notes: notes,
+        status: "PENDING"
+      };
+
+      try {
+        const res = await fetch('/api/appointments', {
+          method: 'POST',
+          headers: API_HEADERS,
+          body: JSON.stringify(payload)
+        });
+
+        if(res.ok) {
+          alert('Appointment booked successfully!');
+          closeModal('appointment-modal');
+          document.getElementById('create-appointment-form').reset();
+          loadAppointments();
+        } else {
+          const err = await res.text();
+          console.error(err);
+          alert('Failed to book appointment.');
+        }
+      } catch(e) {
+        console.error(e);
+        alert('An error occurred.');
+      }
+    }
+
+    async function fetchArticles() {
+      const query = document.getElementById('kb-search').value;
+      let url = '/api/knowledge/articles?all=true';
+      if(query) url += '&query=' + encodeURIComponent(query);
+      
+      try {
+        const res = await fetch(url, { headers: API_HEADERS });
+        if(!res.ok) return;
+        const articles = await res.json();
+
+        const container = document.getElementById('kb-results');
+        container.innerHTML = '';
+        
+        if(articles.length === 0) {
+          container.innerHTML = '<p>No articles found.</p>';
+          return;
+        }
+
+        articles.forEach(a => {
+          container.innerHTML += `
+            <div style="border:1px solid #e4e7e7; padding:16px; border-radius:8px; margin-bottom:12px;">
+              <h3 style="margin-top:0; color:#1c8c82;">${a.title}</h3>
+              <p style="font-size:14px; color:#5c7079;">${a.content || a.summary || ''}</p>
+            </div>
+          `;
+        });
+      } catch (e) {
+        console.error("Failed to load KB", e);
+      }
+    }
+
+    async function viewTicket(ticketId) {
+      currentTicketId = ticketId;
+      try {
+        const res = await fetch(`/api/tickets/${ticketId}`, { headers: API_HEADERS });
+        if(!res.ok) throw new Error("Failed to load ticket details.");
+        const t = await res.json();
+        
+        // Populate Header
+        document.getElementById('cp-title').textContent = t.reqRefNo || ('REQ' + String(t.ticketId).padStart(3, '0'));
+        document.getElementById('cp-status').textContent = t.statusName;
+        document.getElementById('cp-priority').textContent = t.priorityLevel;
+        
+        let priorityColor = '#333';
+        if(t.priorityLevel === 'HIGH' || t.priorityLevel === 'URGENT') priorityColor = '#d32f2f';
+        if(t.priorityLevel === 'MEDIUM') priorityColor = '#f57f17';
+        if(t.priorityLevel === 'LOW') priorityColor = '#388e3c';
+        document.getElementById('cp-priority').style.color = priorityColor;
+        
+        // Populate Details
+        document.getElementById('cp-subject').textContent = t.subject;
+        document.getElementById('cp-category').textContent = t.categoryName;
+        document.getElementById('cp-dept').textContent = t.departmentName || 'Not Assigned';
+        document.getElementById('cp-staff').textContent = t.assignedStaffName || 'Unassigned';
+        document.getElementById('cp-created').textContent = new Date(t.createdAt).toLocaleString();
+        document.getElementById('cp-desc').textContent = t.description;
+
+        // Resolution
+        if (t.resolution) {
+          document.getElementById('cp-resolution-box').style.display = 'block';
+          document.getElementById('cp-resolution-text').textContent = t.resolution;
+        } else {
+          document.getElementById('cp-resolution-box').style.display = 'none';
+        }
+
+        // Action Buttons Visibility
+        const isClosed = t.statusName === 'RESOLVED' || t.statusName === 'CLOSED';
+        document.getElementById('btn-edit-case').style.display = isClosed ? 'none' : 'block';
+        document.getElementById('btn-del-case').style.display = isClosed ? 'none' : 'block';
+        document.getElementById('btn-upload').style.display = isClosed ? 'none' : 'inline-block';
+        document.getElementById('file-upload').style.display = isClosed ? 'none' : 'block';
+        document.getElementById('btn-reopen-case').style.display = isClosed ? 'block' : 'none';
+
+        // Feedback in Case Panel
+        const fbBox = document.getElementById('cp-feedback-box');
+        const giveFbBox = document.getElementById('cp-give-feedback-box');
+        if (fbBox) fbBox.style.display = 'none';
+        if (giveFbBox) giveFbBox.style.display = 'none';
+
+        if (isClosed) {
+          try {
+            const fb = await Api.getFeedbackByRequest(ticketId);
+            if (fb) {
+              if (fbBox) {
+                fbBox.style.display = 'block';
+                document.getElementById('cp-fb-stars').textContent = '★'.repeat(fb.rating) + '☆'.repeat(5 - fb.rating) + ` (${fb.rating}/5)`;
+                document.getElementById('cp-fb-comment').textContent = fb.comment || 'No written comment provided.';
+                const editBadge = document.getElementById('cp-fb-edited-badge');
+                if (editBadge) editBadge.style.display = fb.edited ? 'inline' : 'none';
+                const editBtn = document.getElementById('cp-btn-edit-fb');
+                if (editBtn) editBtn.onclick = () => openEditFeedbackModal(fb.id, ticketId, fb.rating, fb.comment, t.subject);
+              }
+            } else {
+              if (giveFbBox) {
+                giveFbBox.style.display = 'flex';
+                const giveBtn = document.getElementById('cp-btn-give-fb');
+                if (giveBtn) giveBtn.onclick = () => openGiveFeedbackModal(ticketId, t.subject);
+              }
+            }
+          } catch(e) {
+            console.warn("Could not load case feedback", e);
+          }
+        }
+
+        // Populate Timeline
+        const tlContainer = document.getElementById('timeline-container');
+        tlContainer.innerHTML = '';
+        if (t.updates && t.updates.length > 0) {
+          t.updates.forEach(u => {
+            tlContainer.innerHTML += `
+              <div class="timeline-item">
+                <div class="timeline-date">${new Date(u.createdAt).toLocaleString()} - ${u.authorName} (${u.authorRole})</div>
+                <div style="font-weight:bold; margin-top:4px;">${u.updateType}</div>
+                <div>${u.message}</div>
+              </div>
+            `;
+          });
+        } else {
+          tlContainer.innerHTML = '<p>No history found.</p>';
+        }
+
+        // Populate Docs
+        const docList = document.getElementById('doc-list');
+        docList.innerHTML = '';
+        if (t.attachments && t.attachments.length > 0) {
+          t.attachments.forEach(a => {
+            docList.innerHTML += `
+              <li style="padding: 10px; background:#f0f0f0; margin-bottom:5px; border-radius:4px; display:flex; justify-content:space-between;">
+                <span>📎 ${a.fileName}</span>
+                <span style="font-size:12px; color:#888;">${(a.fileSize/1024).toFixed(1)} KB</span>
+              </li>
+            `;
+          });
+        } else {
+          docList.innerHTML = '<li>No documents uploaded.</li>';
+        }
+
+        // Open Panel
+        document.getElementById('case-backdrop').classList.add('open');
+        document.getElementById('case-panel').classList.add('open');
+        showCpTab('details', document.querySelector('.panel-tabs button:first-child'));
+      } catch(e) {
+        console.error(e);
+        alert('Could not load case details.');
+      }
+    }
+
+    function showCpTab(tabId, btn) {
+      document.querySelectorAll('#case-panel .tab-pane').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('#case-panel .panel-tabs button').forEach(el => el.classList.remove('active'));
+      document.getElementById('cp-' + tabId).classList.add('active');
+      if(btn) btn.classList.add('active');
+    }
+
+    function closeCasePanel() {
+      document.getElementById('case-backdrop').classList.remove('open');
+      document.getElementById('case-panel').classList.remove('open');
+    }
+
+    function editCase() {
+      if (currentTicketId) {
+        openEditTicketModal(currentTicketId);
+      }
+    }
+
+    async function openEditTicketModal(ticketId) {
+      try {
+        const res = await fetch(`/api/tickets/${ticketId}`, { headers: API_HEADERS });
+        if (!res.ok) {
+          alert("Could not load request details for editing.");
+          return;
+        }
+        const t = await res.json();
+        
+        const isClosed = t.statusName && (t.statusName.toLowerCase() === 'resolved' || t.statusName.toLowerCase() === 'closed');
+        if (isClosed) {
+          alert("Cannot edit a request that has already been resolved or closed.");
+          return;
+        }
+
+        document.getElementById('edit-t-id').value = t.ticketId;
+        document.getElementById('edit-t-ref').value = t.reqRefNo || ('REQ' + String(t.ticketId).padStart(3, '0'));
+        document.getElementById('edit-t-subject').value = t.subject || '';
+        document.getElementById('edit-t-desc').value = t.description || '';
+        
+        const catSelect = document.getElementById('edit-t-category');
+        if (catSelect && t.categoryName) {
+          for (let opt of catSelect.options) {
+            if (opt.value.toLowerCase() === t.categoryName.toLowerCase()) {
+              catSelect.value = opt.value;
+              break;
+            }
+          }
+        }
+        
+        const prioSelect = document.getElementById('edit-t-priority');
+        if (prioSelect && t.priorityLevel) {
+          for (let opt of prioSelect.options) {
+            if (opt.value.toLowerCase() === t.priorityLevel.toLowerCase()) {
+              prioSelect.value = opt.value;
+              break;
+            }
+          }
+        }
+
+        const alertBox = document.getElementById('edit-ticket-alert');
+        if (alertBox) {
+          alertBox.style.display = 'none';
+          alertBox.textContent = '';
+        }
+
+        const saveBtn = document.getElementById('btn-save-edit-ticket');
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Save Changes';
+        }
+
+        document.getElementById('edit-ticket-modal').classList.add('active');
+      } catch (e) {
+        console.error("Failed to open edit modal", e);
+        alert("An error occurred loading the edit form.");
+      }
+    }
+
+    async function submitEditTicket() {
+      const ticketId = document.getElementById('edit-t-id').value;
+      const subject = document.getElementById('edit-t-subject').value.trim();
+      const desc = document.getElementById('edit-t-desc').value.trim();
+      const category = document.getElementById('edit-t-category').value;
+      const priority = document.getElementById('edit-t-priority').value;
+      const alertBox = document.getElementById('edit-ticket-alert');
+      const saveBtn = document.getElementById('btn-save-edit-ticket');
+
+      if (!subject || !desc) {
+        if (alertBox) {
+          alertBox.style.display = 'block';
+          alertBox.style.background = '#fef2f2';
+          alertBox.style.color = '#991b1b';
+          alertBox.style.border = '1px solid #fecaca';
+          alertBox.textContent = 'Please fill all required fields (Subject and Description).';
+        }
+        return;
+      }
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+
+      try {
+        const res = await fetch(`/api/tickets/${ticketId}`, {
+          method: 'PUT',
+          headers: API_HEADERS,
+          body: JSON.stringify({
+            subject: subject,
+            description: desc,
+            categoryName: category,
+            priorityLevel: priority
+          })
+        });
+
+        if (res.ok) {
+          if (alertBox) {
+            alertBox.style.display = 'block';
+            alertBox.style.background = '#f0fdf4';
+            alertBox.style.color = '#166534';
+            alertBox.style.border = '1px solid #bbf7d0';
+            alertBox.textContent = 'Service request updated successfully!';
+          }
+          await loadTickets();
+          if (currentTicketId === parseInt(ticketId)) {
+            await viewTicket(currentTicketId);
+          }
+          setTimeout(() => {
+            closeModal('edit-ticket-modal');
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Save Changes';
+          }, 800);
+        } else {
+          let errText = 'Failed to update service request.';
+          try {
+            const errJson = await res.json();
+            if (errJson.message) errText = errJson.message;
+          } catch(ignore) {
+            errText = await res.text() || errText;
+          }
+          if (alertBox) {
+            alertBox.style.display = 'block';
+            alertBox.style.background = '#fef2f2';
+            alertBox.style.color = '#991b1b';
+            alertBox.style.border = '1px solid #fecaca';
+            alertBox.textContent = errText;
+          }
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Save Changes';
+        }
+      } catch (e) {
+        console.error("Failed to update ticket", e);
+        if (alertBox) {
+          alertBox.style.display = 'block';
+          alertBox.style.background = '#fef2f2';
+          alertBox.style.color = '#991b1b';
+          alertBox.style.border = '1px solid #fecaca';
+          alertBox.textContent = 'A network error occurred while updating the request.';
+        }
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save Changes';
+      }
+    }
+
+    async function deleteCase() {
+      if(!confirm("Are you sure you want to delete this service request? This action cannot be undone.")) return;
+      try {
+        const res = await fetch(`/api/tickets/${currentTicketId}`, {
+          method: 'DELETE',
+          headers: API_HEADERS
+        });
+        if(res.ok) {
+          alert('Service request deleted successfully.');
+          closeCasePanel();
+          loadTickets();
+        } else {
+          alert('Failed to delete request.');
+        }
+      } catch(e) { 
+        console.error(e);
+        alert('An error occurred deleting the request.');
+      }
+    }
+
+    async function reopenCase() {
+      try {
+        const res = await fetch(`/api/tickets/${currentTicketId}/status?statusName=REOPENED`, {
+          method: 'PATCH',
+          headers: API_HEADERS
+        });
+        if(res.ok) {
+          alert('Service request reopened.');
+          viewTicket(currentTicketId);
+          loadTickets();
+        } else {
+          alert('Failed to reopen request.');
+        }
+      } catch(e) { console.error(e); }
+    }
+
+    async function uploadDocument() {
+      const fileInput = document.getElementById('file-upload');
+      if(!fileInput.files || fileInput.files.length === 0) {
+        alert("Please select a file first."); return;
+      }
+      
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+
+      try {
+        const res = await fetch(`/api/tickets/${currentTicketId}/attachments`, {
+          method: 'POST',
+          headers: { 'X-User-Id': localStorage.getItem('userToken') }, // no content-type for multipart
+          body: formData
+        });
+        if(res.ok) {
+          alert("Document uploaded.");
+          fileInput.value = '';
+          viewTicket(currentTicketId);
+        } else {
+          alert("Failed to upload document.");
+        }
+      } catch(e) { console.error(e); }
+    }
+
+    let kbArticles = [];
+    let kbCurrentCat = null;
+    let hasLoadedCategories = false;
+
+    async function fetchArticles() {
+      const listEl = document.getElementById('kb-article-list');
+      try {
+        if (!hasLoadedCategories) {
+          await loadKBCategories();
+          hasLoadedCategories = true;
+        }
+
+        const res = await fetch(`/api/knowledge/articles`, { headers: API_HEADERS });
+        if(res.ok) {
+          kbArticles = await res.json();
+          renderKBArticles();
+        } else {
+          listEl.innerHTML = '<p>Failed to load articles.</p>';
+        }
+      } catch(e) {
+        listEl.innerHTML = '<p>Error loading articles.</p>';
+      }
+    }
+
+    async function loadKBCategories() {
+      const catList = document.getElementById('kb-cat-list');
+      try {
+        const res = await fetch('/api/knowledge/categories', { headers: API_HEADERS });
+        if(res.ok) {
+          const cats = await res.json();
+          let html = `<div class="kb-cat-item" onclick="filterKBCategory(null, this)" style="cursor:pointer; padding:8px 0; border-bottom:1px solid #f0f0f0;"><strong>All Categories</strong></div>`;
+          cats.forEach(c => {
+            html += `<div class="kb-cat-item" onclick="filterKBCategory(${c.categoryId || c.id}, this)" style="cursor:pointer; padding:8px 0; border-bottom:1px solid #f0f0f0;">${c.name}</div>`;
+          });
+          catList.innerHTML = html;
+        }
+      } catch(e) { catList.innerHTML = 'Error loading categories'; }
+    }
+
+    function filterKBCategory(catId, element) {
+      kbCurrentCat = catId;
+      document.querySelectorAll('.kb-cat-item').forEach(el => el.style.fontWeight = 'normal');
+      if(element) element.style.fontWeight = 'bold';
+      renderKBArticles();
+    }
+
+    document.getElementById('kbSearchInput')?.addEventListener('input', () => renderKBArticles());
+
+    function renderKBArticles() {
+      const listEl = document.getElementById('kb-article-list');
+      const query = (document.getElementById('kbSearchInput').value || "").toLowerCase();
+      
+      const filtered = kbArticles.filter(a => {
+        if(kbCurrentCat && a.categoryId !== kbCurrentCat) return false;
+        if(query && (!a.title.toLowerCase().includes(query) && (!a.summary || !a.summary.toLowerCase().includes(query)))) return false;
+        return true;
+      });
+
+      if(filtered.length === 0) {
+        listEl.innerHTML = '<p>No articles found matching your criteria.</p>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(a => `
+        <div style="border:1px solid #eee; border-radius:8px; padding:16px; margin-bottom:16px; cursor:pointer;" onclick='openKBArticle(${JSON.stringify(a).replace(/'/g, "&apos;")})' onmouseover="this.style.borderColor='#3498db'" onmouseout="this.style.borderColor='#eee'">
+          <h3 style="margin-top:0; color:#2c3e50; font-size:16px;">${a.title}</h3>
+          <p style="color:#666; font-size:14px; margin:8px 0;">${a.summary || ''}</p>
+          <div style="font-size:12px; color:#999; display:flex; gap:12px;">
+            <span>${a.categoryName || 'General'}</span>
+            <span>${a.viewCount} views</span>
+            ${a.isFaq ? '<span style="color:#e67e22; font-weight:bold;">FAQ</span>' : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function openKBArticle(a) {
+      document.getElementById('kb-article-title').textContent = a.title;
+      document.getElementById('kb-article-meta').innerHTML = `
+        Category: ${a.categoryName || a.categoryId} | Views: ${a.viewCount + 1} | Updated: ${new Date(a.updatedAt || a.createdAt || Date.now()).toLocaleDateString()}
+      `;
+      document.getElementById('kb-article-content').innerHTML = escapeHtml(a.content).replace(/\n/g, '<br>');
+      
+      document.getElementById('kb-article-modal').classList.add('active');
+
+      try {
+        await fetch(`/api/knowledge/articles/${a.articleId}/view`, { method: 'POST', headers: API_HEADERS });
+      } catch(e) {}
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // ==========================================
+    // PATIENT FEEDBACK LOGIC
+    // ==========================================
+    let currentFbRating = 5;
+
+    function setFeedbackRating(val) {
+      currentFbRating = val;
+      const valInput = document.getElementById('fb-rating-value');
+      if (valInput) valInput.value = val;
+
+      const labels = {
+        1: "1 - Poor",
+        2: "2 - Fair",
+        3: "3 - Good",
+        4: "4 - Very Good",
+        5: "5 - Excellent"
+      };
+      const textEl = document.getElementById('fb-rating-text');
+      if (textEl) textEl.textContent = labels[val] || (val + " Stars");
+
+      document.querySelectorAll('#feedback-modal .star-btn').forEach(btn => {
+        const starVal = parseInt(btn.getAttribute('data-val'));
+        btn.style.color = (starVal <= val) ? '#f59e0b' : '#cbd5e1';
+      });
+    }
+
+    function updateFbCharCount() {
+      const commentEl = document.getElementById('fb-comment');
+      const countEl = document.getElementById('fb-char-count');
+      if (commentEl && countEl) {
+        countEl.textContent = `${commentEl.value.length} / 1000`;
+      }
+    }
+
+    function showFeedbackSectionAlert(type, message) {
+      const el = document.getElementById('feedback-section-alert');
+      if (!el) return;
+      el.style.display = 'block';
+      if (type === 'success') {
+        el.style.background = '#f0fdf4';
+        el.style.color = '#166534';
+        el.style.border = '1px solid #bbf7d0';
+      } else {
+        el.style.background = '#fef2f2';
+        el.style.color = '#991b1b';
+        el.style.border = '1px solid #fecaca';
+      }
+      el.textContent = message;
+      setTimeout(() => {
+        if (el) el.style.display = 'none';
+      }, 5000);
+    }
+
+    function clearRequestInputError() {
+      const errorEl = document.getElementById('fb-request-input-error');
+      const inputEl = document.getElementById('fb-request-input');
+      if (errorEl) {
+        errorEl.textContent = '';
+        errorEl.style.display = 'none';
+      }
+      if (inputEl) {
+        inputEl.style.borderColor = '#cbd5e1';
+      }
+    }
+
+    function showRequestInputError(msg) {
+      const errorEl = document.getElementById('fb-request-input-error');
+      const inputEl = document.getElementById('fb-request-input');
+      if (errorEl) {
+        errorEl.textContent = msg;
+        errorEl.style.display = 'block';
+      }
+      if (inputEl) {
+        inputEl.style.borderColor = '#ef4444';
+        inputEl.focus();
+      }
+    }
+
+    function openAddFeedbackModal(presetRequestId = null) {
+      const alertEl = document.getElementById('feedback-modal-alert');
+      if (alertEl) alertEl.style.display = 'none';
+      clearRequestInputError();
+
+      document.getElementById('feedback-modal-title').textContent = "Add Service Feedback";
+      document.getElementById('fb-feedback-id').value = "";
+      document.getElementById('fb-request-id').value = "";
+
+      const inputGroup = document.getElementById('fb-request-input-group');
+      const readonlyGroup = document.getElementById('fb-request-readonly-group');
+      if (inputGroup) inputGroup.style.display = 'block';
+      if (readonlyGroup) readonlyGroup.style.display = 'none';
+
+      const inputEl = document.getElementById('fb-request-input');
+      if (inputEl) {
+        inputEl.value = presetRequestId ? String(presetRequestId) : "";
+        inputEl.disabled = false;
+      }
+
+      setFeedbackRating(5);
+      const commentEl = document.getElementById('fb-comment');
+      if (commentEl) commentEl.value = "";
+      updateFbCharCount();
+
+      const btn = document.getElementById('btn-submit-feedback');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Submit Feedback";
+      }
+
+      document.getElementById('feedback-modal').classList.add('active');
+    }
+
+    // Keep openGiveFeedbackModal as an alias so ticket list/detail buttons work seamlessly
+    function openGiveFeedbackModal(requestId, title) {
+      openAddFeedbackModal(requestId);
+    }
+
+    function openEditFeedbackModal(feedbackId) {
+      const fb = (window.myFeedbacks || []).find(x => x.id === feedbackId);
+      if (!fb) return;
+
+      const alertEl = document.getElementById('feedback-modal-alert');
+      if (alertEl) alertEl.style.display = 'none';
+      clearRequestInputError();
+
+      document.getElementById('feedback-modal-title').textContent = "Edit Service Feedback";
+      document.getElementById('fb-feedback-id').value = fb.id;
+      document.getElementById('fb-request-id').value = fb.serviceRequestId;
+
+      const inputGroup = document.getElementById('fb-request-input-group');
+      const readonlyGroup = document.getElementById('fb-request-readonly-group');
+      if (inputGroup) inputGroup.style.display = 'none';
+      if (readonlyGroup) readonlyGroup.style.display = 'block';
+
+      const reqRef = fb.requestNumber || ('REQ' + String(fb.serviceRequestId).padStart(3, '0'));
+      const titleEl = document.getElementById('fb-request-readonly-title');
+      const deptEl = document.getElementById('fb-request-readonly-dept');
+      if (titleEl) titleEl.textContent = `${reqRef} - ${fb.requestTitle || 'Service Request'}`;
+      if (deptEl) deptEl.textContent = fb.departmentName ? `Department: ${fb.departmentName}` : '';
+
+      setFeedbackRating(fb.rating || 5);
+      const commentEl = document.getElementById('fb-comment');
+      if (commentEl) commentEl.value = fb.comment || "";
+      updateFbCharCount();
+
+      const btn = document.getElementById('btn-submit-feedback');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Save Changes";
+      }
+
+      document.getElementById('feedback-modal').classList.add('active');
+    }
+
+    async function deleteFeedbackItem(feedbackId) {
+      if (!confirm("Are you sure you want to delete this feedback? This action cannot be undone.")) {
+        return;
+      }
+
+      try {
+        await Api.deleteFeedback(feedbackId);
+        showFeedbackSectionAlert("success", "Feedback deleted successfully.");
+        await loadMyFeedback();
+        loadTickets();
+      } catch (err) {
+        console.error("Failed to delete feedback", err);
+        showFeedbackSectionAlert("error", err.message || "Failed to delete feedback.");
+      }
+    }
+
+    async function submitFeedback() {
+      const alertEl = document.getElementById('feedback-modal-alert');
+      const btn = document.getElementById('btn-submit-feedback');
+      const feedbackId = document.getElementById('fb-feedback-id').value;
+      const comment = (document.getElementById('fb-comment').value || "").trim();
+      const rating = currentFbRating;
+
+      clearRequestInputError();
+      if (alertEl) alertEl.style.display = 'none';
+
+      let requestIdentifier = null;
+      if (feedbackId) {
+        requestIdentifier = document.getElementById('fb-request-id').value;
+      } else {
+        const inputEl = document.getElementById('fb-request-input');
+        requestIdentifier = inputEl ? (inputEl.value || "").trim() : "";
+        if (!requestIdentifier) {
+          showRequestInputError("Please enter a service request ID or request number.");
+          return;
+        }
+      }
+
+      if (rating < 1 || rating > 5) {
+        if (alertEl) {
+          alertEl.style.display = 'block';
+          alertEl.style.background = '#fef2f2';
+          alertEl.style.color = '#991b1b';
+          alertEl.style.border = '1px solid #fecaca';
+          alertEl.textContent = "Please select a rating between 1 and 5 stars.";
+        }
+        return;
+      }
+
+      if (comment.length > 1000) {
+        if (alertEl) {
+          alertEl.style.display = 'block';
+          alertEl.style.background = '#fef2f2';
+          alertEl.style.color = '#991b1b';
+          alertEl.style.border = '1px solid #fecaca';
+          alertEl.textContent = "Comment cannot exceed 1000 characters.";
+        }
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = feedbackId ? "Saving..." : "Submitting...";
+      }
+
+      try {
+        if (feedbackId) {
+          await Api.updateFeedback(feedbackId, { rating, comment });
+        } else {
+          await Api.createFeedback({ requestNumber: requestIdentifier, rating, comment });
+        }
+
+        closeModal('feedback-modal');
+        showFeedbackSectionAlert("success", feedbackId ? "Feedback updated successfully!" : "Thank you! Your feedback was submitted successfully.");
+        await loadMyFeedback();
+        loadTickets();
+        if (currentTicketId) viewTicket(currentTicketId);
+
+      } catch (err) {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = feedbackId ? "Save Changes" : "Submit Feedback";
+        }
+        const errorMsg = err.message || "Failed to submit feedback.";
+        if (!feedbackId) {
+          showRequestInputError(errorMsg);
+        } else {
+          if (alertEl) {
+            alertEl.style.display = 'block';
+            alertEl.style.background = '#fef2f2';
+            alertEl.style.color = '#991b1b';
+            alertEl.style.border = '1px solid #fecaca';
+            alertEl.textContent = errorMsg;
+          }
+        }
+      }
+    }
+
+    async function loadMyFeedback() {
+      const container = document.getElementById('my-feedback-list-container');
+      const pendingCountEl = document.getElementById('fb-pending-count');
+      const totalCountEl = document.getElementById('fb-total-count');
+      const avgScoreEl = document.getElementById('fb-avg-score');
+
+      if (container) {
+        container.innerHTML = '<div style="text-align:center; padding:32px; color:#64748b;">Loading your feedback...</div>';
+      }
+
+      try {
+        // Fetch both submitted feedback and patient tickets in parallel
+        const [feedbackList, ticketsRes] = await Promise.all([
+          Api.getMyFeedback().catch(() => []),
+          fetch('/api/tickets', { headers: API_HEADERS }).then(r => r.ok ? r.json() : []).catch(() => [])
+        ]);
+
+        window.myFeedbacks = Array.isArray(feedbackList) ? feedbackList : [];
+
+        // Identify Resolved/Closed requests without feedback for stat cards and dropdown
+        const fbSet = new Set(window.myFeedbacks.map(f => Number(f.serviceRequestId)));
+        const pendingTickets = (Array.isArray(ticketsRes) ? ticketsRes : []).filter(t => {
+          const s = (t.statusName || '').toUpperCase();
+          const isResolvedOrClosed = s.includes('RESOLV') || s.includes('CLOSE');
+          return isResolvedOrClosed && !fbSet.has(Number(t.ticketId));
+        });
+
+        if (pendingCountEl) pendingCountEl.textContent = pendingTickets.length;
+        const total = window.myFeedbacks.length;
+        if (totalCountEl) totalCountEl.textContent = total;
+
+        if (total === 0) {
+          if (avgScoreEl) avgScoreEl.textContent = "—";
+          if (container) {
+            container.innerHTML = `
+              <div style="text-align:center; padding:40px 20px; background:#f8fafc; border-radius:10px; border:1px dashed #cbd5e1;">
+                <div style="font-size:32px; margin-bottom:8px;">📝</div>
+                <h4 style="margin:0 0 6px 0; color:#334155; font-size:15px; font-weight:700;">No feedback yet</h4>
+                <p style="margin:0 0 16px 0; color:#64748b; font-size:13px;">Click Add Feedback to evaluate your care on resolved requests and help us improve.</p>
+                <button class="btn-primary" onclick="openAddFeedbackModal()" style="font-size:13px; padding:8px 18px; background:#0d9488; border-color:#0d9488;">
+                  + Add Feedback
+                </button>
+              </div>
+            `;
+          }
+          return;
+        }
+
+        const sum = window.myFeedbacks.reduce((acc, f) => acc + (f.rating || 0), 0);
+        const avg = (sum / total).toFixed(1);
+        if (avgScoreEl) avgScoreEl.innerHTML = `${avg} <span style="font-size:16px; color:#f59e0b;">★</span>`;
+
+        if (container) {
+          let html = `<div style="display:flex; flex-direction:column; gap:16px;">`;
+
+          window.myFeedbacks.forEach(f => {
+            const stars = '★'.repeat(f.rating) + '☆'.repeat(5 - f.rating);
+            const reqRef = f.requestNumber || ('REQ' + String(f.serviceRequestId).padStart(3, '0'));
+            const dateStr = f.createdAt ? new Date(f.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+            const isEdited = f.edited ? '<span style="font-size:11px; background:#fde68a; color:#92400e; padding:2px 6px; border-radius:4px; margin-left:6px; font-weight:600;">Edited</span>' : '';
+
+            // Comments thread HTML (read-only for patient)
+            const commentsList = Array.isArray(f.comments) ? f.comments : [];
+            let commentsHtml = '';
+            if (commentsList.length > 0) {
+              commentsHtml += `<div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">`;
+              commentsList.forEach(c => {
+                const cDate = c.createdAt ? new Date(c.createdAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+                const roleBadge = c.authorRole === 'ADMIN'
+                  ? '<span style="font-size:11px; background:#e0e7ff; color:#3730a3; padding:2px 8px; border-radius:12px; font-weight:600;">System Admin</span>'
+                  : '<span style="font-size:11px; background:#ccfbf1; color:#0f766e; padding:2px 8px; border-radius:12px; font-weight:600;">Hospital Staff</span>';
+
+                commentsHtml += `
+                  <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:12px 14px; margin-left:12px; border-left:3px solid #0d9488;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
+                      <div style="display:flex; align-items:center; gap:8px;">
+                        <span style="font-size:13px; font-weight:700; color:#0f172a;">${escapeHtml(c.authorName || 'Hospital Staff')}</span>
+                        ${roleBadge}
+                      </div>
+                      <span style="font-size:11.5px; color:#94a3b8;">${cDate}</span>
+                    </div>
+                    <div style="font-size:13px; color:#334155; line-height:1.45; white-space:pre-wrap;">${escapeHtml(c.comment || '')}</div>
+                  </div>
+                `;
+              });
+              commentsHtml += `</div>`;
+            } else {
+              commentsHtml = `<div style="font-size:12.5px; color:#94a3b8; font-style:italic; padding:6px 0 0 12px;">No responses from hospital staff yet.</div>`;
+            }
+
+            html += `
+              <div class="card-panel" style="margin:0; padding:18px 20px; border:1px solid #e2e8f0; border-radius:10px; background:#ffffff;">
+                <!-- Card Header -->
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+                  <div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                      <span style="font-size:14px; font-weight:700; color:#0f172a;">${reqRef} - ${escapeHtml(f.requestTitle || 'Service Request')}</span>
+                      <span class="badge badge-info" style="font-size:11.5px;">${escapeHtml(f.departmentName || '—')}</span>
+                    </div>
+                    <div style="font-size:12px; color:#64748b;">Submitted on ${dateStr} ${isEdited}</div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <div style="margin-right:6px;">
+                      <span style="color:#f59e0b; font-size:16px;">${stars}</span>
+                      <strong style="font-size:14px; color:#0f172a; margin-left:4px;">${f.rating}/5</strong>
+                    </div>
+                    <button onclick="openEditFeedbackModal(${f.id})" class="btn-secondary" style="padding:4px 12px; font-size:12px; color:#d97706; border-color:#f59e0b; background:#fffbeb;">
+                      ✏️ Edit
+                    </button>
+                    <button onclick="deleteFeedbackItem(${f.id})" class="btn-secondary" style="padding:4px 12px; font-size:12px; color:#ef4444; border-color:#fca5a5; background:#fef2f2;">
+                      🗑️ Delete
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Patient Comment -->
+                <div style="background:#f8fafc; border-radius:8px; padding:12px 14px; margin-bottom:14px; font-size:13.5px; color:#1e293b; border-left:3px solid #f59e0b; line-height:1.5; white-space:pre-wrap;">
+                  ${escapeHtml(f.comment || 'No written comment provided.')}
+                </div>
+
+                <!-- Hospital Staff / Admin Comments Thread -->
+                <div style="background:#f1f5f9; border-radius:8px; padding:14px; margin-top:10px;">
+                  <div style="font-size:12.5px; font-weight:700; color:#334155; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+                    <span>💬</span> Hospital Responses (${commentsList.length})
+                  </div>
+                  ${commentsHtml}
+                </div>
+              </div>
+            `;
+          });
+
+          html += `</div>`;
+          container.innerHTML = html;
+        }
+
+      } catch (e) {
+        console.error("Error loading feedback", e);
+        if (container) {
+          container.innerHTML = `
+            <div style="color:#ef4444; padding:24px; text-align:center;">
+              <p style="margin:0 0 10px 0;">Failed to load feedback. Please try again.</p>
+              <button class="btn-secondary" onclick="loadMyFeedback()" style="font-size:12px; padding:6px 14px;">↻ Retry</button>
+            </div>
+          `;
+        }
+      }
+    }
+
+    // --- Patient Reports ---
+    let myReportsList = [];
+
+    function formatFileSize(bytes) {
+      if (!bytes || bytes <= 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+    }
+
+    async function loadMyReports() {
+      const container = document.getElementById('patient-reports-container');
+      if (container) {
+        container.innerHTML = '<div style="text-align:center; padding:30px; color:#64748b;">Loading your reports...</div>';
+      }
+      try {
+        const reports = await Api.getMyReports();
+        myReportsList = Array.isArray(reports) ? reports : [];
+        renderPatientReports(myReportsList);
+      } catch (err) {
+        console.error("Failed to load patient reports:", err);
+        if (container) {
+          container.innerHTML = `
+            <div style="color:#ef4444; padding:24px; text-align:center;">
+              <p style="margin:0 0 10px 0;">Failed to load reports: ${escapeHtml(err.message || 'Server error')}</p>
+              <button class="btn-secondary" onclick="loadMyReports()" style="font-size:12px; padding:6px 14px;">↻ Retry</button>
+            </div>
+          `;
+        }
+      }
+    }
+
+    function filterPatientReports() {
+      const query = (document.getElementById('patient-report-search')?.value || '').toLowerCase().trim();
+      if (!query) {
+        renderPatientReports(myReportsList);
+        return;
+      }
+      const filtered = myReportsList.filter(r => {
+        const title = (r.title || '').toLowerCase();
+        const desc = (r.description || '').toLowerCase();
+        const dept = (r.departmentName || '').toLowerCase();
+        const staff = (r.createdByName || '').toLowerCase();
+        const file = (r.fileName || '').toLowerCase();
+        return title.includes(query) || desc.includes(query) || dept.includes(query) || staff.includes(query) || file.includes(query);
+      });
+      renderPatientReports(filtered);
+    }
+
+    function renderPatientReports(list) {
+      const container = document.getElementById('patient-reports-container');
+      if (!container) return;
+
+      if (!list || list.length === 0) {
+        container.innerHTML = `
+          <div style="text-align:center; padding:48px 20px; color:#64748b;">
+            <div style="font-size:36px; margin-bottom:10px;">📋</div>
+            <p style="font-size:15px; font-weight:600; color:#334155; margin:0 0 6px 0;">No Reports Available</p>
+            <p style="font-size:13px; margin:0;">When your physician or laboratory technician issues a medical report, it will appear here for you to view and download.</p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:16px;">';
+      list.forEach(r => {
+        const dateStr = r.createdAt ? new Date(r.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
+        const isEdited = r.edited ? `<span style="font-size:10.5px; background:#fef3c7; color:#92400e; padding:2px 6px; border-radius:4px; font-weight:600; border:1px solid #fde68a;">Edited</span>` : '';
+        const sizeFormatted = formatFileSize(r.fileSize);
+        const reqBadge = r.serviceRequestId ? `<span class="badge" style="background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; font-size:11px;">Req #${r.serviceRequestId}</span>` : '';
+
+        html += `
+          <div class="card-panel" style="margin:0; padding:18px 20px; border:1px solid #e2e8f0; border-radius:12px; background:#ffffff; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; gap:8px;">
+                <span class="badge badge-info" style="font-size:11.5px; background:#ccfbf1; color:#0f766e;">${escapeHtml(r.departmentName || 'Clinical')}</span>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  ${reqBadge}
+                  ${isEdited}
+                </div>
+              </div>
+
+              <h4 style="margin:0 0 8px 0; font-size:15.5px; font-weight:700; color:#0f172a; line-height:1.35;">${escapeHtml(r.title)}</h4>
+              
+              <div style="font-size:12px; color:#64748b; margin-bottom:10px;">
+                Issued by <strong>${escapeHtml(r.createdByName || 'Medical Staff')}</strong> • ${dateStr}
+              </div>
+
+              ${r.description ? `
+                <div style="font-size:13px; color:#475569; line-height:1.45; margin-bottom:12px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
+                  ${escapeHtml(r.description)}
+                </div>
+              ` : ''}
+
+              <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 12px; margin-bottom:14px; display:flex; align-items:center; gap:8px;">
+                <span style="font-size:18px;">📄</span>
+                <div style="overflow:hidden;">
+                  <div style="font-size:12.5px; font-weight:600; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(r.fileName || '')}">
+                    ${escapeHtml(r.fileName || 'Report document')}
+                  </div>
+                  <div style="font-size:11px; color:#94a3b8;">${sizeFormatted}</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="border-top:1px solid #f1f5f9; padding-top:12px;">
+              <button onclick="downloadPatientReport(${r.id}, '${escapeHtml(r.fileName || 'report.pdf').replace(/'/g, "\\'")}')" class="btn-primary" style="width:100%; padding:8px 12px; font-size:12.5px; background:#0d9488; border-color:#0d9488; display:flex; align-items:center; justify-content:center; gap:6px;">
+                ⬇️ Download
+              </button>
+            </div>
+          </div>
+        `;
+      });
+      html += '</div>';
+      container.innerHTML = html;
+    }
+
+    async function downloadPatientReport(id, fileName) {
+      try {
+        await Api.downloadReport(id, fileName || 'report.pdf');
+      } catch (err) {
+        console.error("Failed to download report:", err);
+        alert("Failed to download report: " + (err.message || 'Error'));
+      }
+    }
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = 'login.html';
+    }
+  </script>
+  <script src="api.js"></script>
+  <script src="ui-shell.js"></script>
+  <script src="communication.js"></script>
+</body>
+</html>

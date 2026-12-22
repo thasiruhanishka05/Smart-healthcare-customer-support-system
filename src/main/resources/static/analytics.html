@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Analytics Dashboard · MedCare Support</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .kpi-title {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .chart-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 20px;
+        }
+        .chart-header {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--ink);
+        }
+        canvas {
+            max-width: 100%;
+        }
+        .top-bar-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+            <div class="brand-text">
+                <div class="name">MedCare</div>
+                <div class="tag">Support Portal</div>
+            </div>
+        </div>
+
+        <nav class="nav">
+            <span class="nav-label">MAIN</span>
+            <a href="staff-dashboard.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="8.5" y="1.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="1.5" y="8.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="8.5" y="8.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.3"/></svg>Workflow Dashboard</a>
+            <a href="index.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 7l6-5 6 5v6.5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7Z" stroke="currentColor" stroke-width="1.3"/></svg>Home</a>
+            <a href="staff-dashboard.html" class="role-dash-link"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 3.5A1.5 1.5 0 0 1 3.5 2H8l2 2h2.5A1.5 1.5 0 0 1 14 5.5v7A1.5 1.5 0 0 1 12.5 14h-9A1.5 1.5 0 0 1 2 12.5v-9Z" stroke="currentColor" stroke-width="1.3"/></svg>All Requests</a>
+            <a href="appointments.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.2" stroke="currentColor" stroke-width="1.3"/><path d="M2 6h12M5.5 1.5v2M10.5 1.5v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Appointments</a>
+            <a href="analytics.html" class="active"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 14h12M4 14v-6M8 14v-8M12 14v-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Analytics</a>
+        </nav>
+
+        <div class="sidebar-foot">
+            <a href="javascript:void(0)" id="sidebarLogoutLink" class="settings-link" style="color:#F5C6CB;">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M10 11l3-3-3-3M13 8H5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Sign Out
+            </a>
+            <div class="profile-card">
+                <div class="avatar">ST</div>
+                <div class="who">
+                    <div class="n">Staff User</div>
+                    <div class="r">Administrator</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ============ MAIN ============ -->
+    <div>
+        <header class="topbar">
+            <div class="search"></div>
+            <div class="topbar-right">
+                <div class="user-profile-badge" style="display:flex; align-items:center; gap:10px; background:var(--surface); padding:5px 12px; border-radius:var(--radius-md); border:1px solid var(--line);">
+                    <div class="topbar-avatar" style="width:28px; height:28px; font-size:12px;">ST</div>
+                    <div style="line-height:1.2;">
+                        <div id="topbarUserName" style="font-size:13px; font-weight:700; color:var(--ink);">Staff User</div>
+                        <div id="topbarUserRole" style="font-size:11px; font-weight:600; color:var(--teal);">Administrator</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="page-head" style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <div class="crumb">Analytics</div>
+                    <h1 id="pageHeadingTitle">Performance Dashboard</h1>
+                    <p class="sub" id="pageHeadingSubtitle">Monitor service requests, appointments, and overall healthcare performance.</p>
+                </div>
+                <div class="top-bar-actions">
+                    <button class="btn btn-ghost" onclick="window.print()">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="margin-right:6px;"><path d="M4 4V2h8v2M2 8h12M4 14h8v-4H4v4Z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Export PDF
+                    </button>
+                    <button class="btn btn-primary" onclick="initDashboard()">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="margin-right:6px;"><path d="M14 8A6 6 0 1 1 8 2v0a6 6 0 0 1 6 6Z" stroke="#fff" stroke-width="1.5"/><path d="M14 8l-2-2m2 2l-2 2" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPIs -->
+            <div class="dashboard-grid">
+                <div class="kpi-card">
+                    <div class="kpi-title">Total Requests</div>
+                    <div class="kpi-value" id="kpiTotalRequests">-</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-title">Open Requests</div>
+                    <div class="kpi-value" id="kpiOpenRequests">-</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-title">Avg Resolution Time (hrs)</div>
+                    <div class="kpi-value" id="kpiAvgRes">-</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-title">Avg Patient Satisfaction</div>
+                    <div class="kpi-value" id="kpiSat">-</div>
+                </div>
+            </div>
+
+            <!-- Charts Row 1 -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">Requests Over Last 7 Days</div>
+                    <canvas id="dailyRequestsChart" height="200"></canvas>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">Requests By Department</div>
+                    <canvas id="deptChart" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- Charts Row 2 -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">Requests By Category</div>
+                    <canvas id="categoryChart" height="200"></canvas>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">Appointments Overview</div>
+                    <div style="display:flex; justify-content:space-around; align-items:center; height:200px;">
+                        <canvas id="appointmentsChart" style="max-height: 200px; max-width: 200px;"></canvas>
+                        <div>
+                            <div style="margin-bottom: 12px;"><strong style="font-size:24px;" id="kpiTotalAppts">-</strong><br/><span style="color:var(--muted); font-size:13px;">Total Appointments</span></div>
+                            <div style="margin-bottom: 12px;"><strong style="font-size:24px; color:var(--teal);" id="kpiPendingAppts">-</strong><br/><span style="color:var(--muted); font-size:13px;">Pending</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="errorBanner" style="display:none; color:var(--brick); margin-top:20px; padding:12px; background:var(--brick-tint); border-radius:4px;"></div>
+
+        </main>
+    </div>
+</div>
+
+<script src="api.js"></script>
+<script src="analytics.js"></script>
+</body>
+</html>
