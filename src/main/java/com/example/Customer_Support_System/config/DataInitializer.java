@@ -82,18 +82,30 @@ public class DataInitializer implements CommandLineRunner {
         seedKnowledgeCategory("Insurance Guides", "Insurance and billing guidance", "shield");
         seedKnowledgeCategory("Forms", "Downloadable hospital forms", "file-text");
 
-        // 5. Ensure at least one Admin account exists so the Admin Dashboard is accessible on a clean database.
-        // Never overwrites passwords or modifies existing user records.
-        if (userRepository.findByRole(User.Role.ADMIN).isEmpty()) {
-            User admin = new User();
-            admin.setFirstName("System");
-            admin.setLastName("Admin");
-            admin.setEmail("admin@gmail.com");
-            admin.setPasswordHash(passwordEncoder.encode("admin1234"));
-            admin.setRole(User.Role.ADMIN);
-            admin.setStatus(User.Status.ACTIVE);
-            admin.setCreatedAt(LocalDateTime.now());
-            userRepository.save(admin);
+        // 5. Provision/update the Admin account only when ADMIN_PASSWORD is provided via environment variable.
+        // Never uses a default password, never creates duplicates, and never logs the password.
+        String adminPassword = System.getenv("ADMIN_PASSWORD");
+        if (adminPassword != null && !adminPassword.isBlank()) {
+            String envAdminEmail = System.getenv("ADMIN_EMAIL");
+            String adminEmail = (envAdminEmail != null && !envAdminEmail.isBlank())
+                    ? envAdminEmail.trim()
+                    : "admin@gmail.com";
+
+            User admin = userRepository.findByEmail(adminEmail).orElse(null);
+            if (admin != null) {
+                admin.setPasswordHash(passwordEncoder.encode(adminPassword));
+                userRepository.save(admin);
+            } else {
+                admin = new User();
+                admin.setFirstName("System");
+                admin.setLastName("Admin");
+                admin.setEmail(adminEmail);
+                admin.setPasswordHash(passwordEncoder.encode(adminPassword));
+                admin.setRole(User.Role.ADMIN);
+                admin.setStatus(User.Status.ACTIVE);
+                admin.setCreatedAt(LocalDateTime.now());
+                userRepository.save(admin);
+            }
         }
 
         // 6. Ensure legacy staff rows created before approval workflow have APPROVED status
