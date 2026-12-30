@@ -128,6 +128,8 @@ function renderAppointments(appts, isStaffView) {
                 <button class="btn btn-primary" style="padding:6px 14px; font-size:13px;" onclick="viewAppointmentDetail(${apptId})">View Detail</button>
                 ${(appt.status === "PENDING" || appt.status === "CONFIRMED") && !isStaffView ? 
                     `<button class="btn btn-ghost" style="color:var(--brick); border:1px solid var(--brick); padding:6px 12px; font-size:13px;" onclick="cancelAppointment(${apptId})">Cancel</button>` : ''}
+                ${appt.status === "CANCELLED" && !isStaffView ? 
+                    `<button class="btn btn-ghost" style="color:#b91c1c; border:1px solid #fca5a5; background:#fef2f2; padding:6px 12px; font-size:13px;" onclick="deleteCancelledAppointment(${apptId})">Delete</button>` : ''}
                 ${appt.status === "PENDING" && isStaffView ? 
                     `<button class="btn btn-primary" style="padding:6px 12px; font-size:13px;" onclick="updateApptStatus(${apptId}, 'CONFIRMED')">Confirm</button>
                      <button class="btn btn-ghost" style="padding:6px 12px; font-size:13px;" onclick="updateApptStatus(${apptId}, 'CANCELLED')">Cancel</button>` : ''}
@@ -267,7 +269,20 @@ async function cancelAppointment(id) {
     if(!confirm("Are you sure you want to cancel this appointment?")) return;
     try {
         await AppointmentApi.updateStatus(id, "CANCELLED");
-        loadPatientAppointments(Api.getCurrentUser().patientId);
+        const currentUser = Api.getCurrentUser();
+        loadPatientAppointments(currentUser.patientId || currentUser.userId || currentUser.id);
+    } catch(e) {
+        alert(e.message);
+    }
+}
+
+async function deleteCancelledAppointment(id) {
+    if(!confirm("Are you sure you want to permanently delete this cancelled appointment?")) return;
+    try {
+        await Api.deleteAppointment(id);
+        alert("Appointment deleted successfully.");
+        const currentUser = Api.getCurrentUser();
+        loadPatientAppointments(currentUser.patientId || currentUser.userId || currentUser.id);
     } catch(e) {
         alert(e.message);
     }

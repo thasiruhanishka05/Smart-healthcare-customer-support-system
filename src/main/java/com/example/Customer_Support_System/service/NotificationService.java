@@ -38,7 +38,7 @@ public class NotificationService {
      * @param entityType      Related entity type, e.g. TICKET, APPOINTMENT, CONVERSATION
      * @param entityId        Related entity primary key (nullable)
      */
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public void send(Integer recipientUserId, String type, String title, String message,
                      String entityType, Integer entityId) {
         if (recipientUserId == null) return;
@@ -60,7 +60,7 @@ public class NotificationService {
     /**
      * Broadcast the same notification to multiple users (e.g., all staff in a department).
      */
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public void broadcast(List<Integer> recipientUserIds, String type, String title, String message,
                           String entityType, Integer entityId) {
         if (recipientUserIds == null || recipientUserIds.isEmpty()) return;

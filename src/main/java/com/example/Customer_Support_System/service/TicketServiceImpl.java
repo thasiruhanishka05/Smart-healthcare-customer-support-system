@@ -173,14 +173,19 @@ public class TicketServiceImpl implements TicketService {
                 "Service request submitted with initial status 'Submitted'.");
 
         if (patient.getUser() != null) {
-            notificationService.send(
-                    patient.getUser().getUserId(),
-                    "TICKET_CREATED",
-                    "Support Ticket Created",
-                    "Your request '" + saved.getSubject() + "' has been received and ticket ID " + saved.getReqRefNo() + " was created.",
-                    "TICKET",
-                    saved.getTicketId()
-            );
+            try {
+                notificationService.send(
+                        patient.getUser().getUserId(),
+                        "TICKET_CREATED",
+                        "Support Ticket Created",
+                        "Your request '" + saved.getSubject() + "' has been received and ticket ID " + saved.getReqRefNo() + " was created.",
+                        "TICKET",
+                        saved.getTicketId()
+                );
+            } catch (Exception ex) {
+                System.err.println("Warning: Failed to send TICKET_CREATED notification for ticket "
+                        + saved.getTicketId() + ": " + ex.getMessage());
+            }
         }
 
         return ticketMapper.toDTO(saved);
