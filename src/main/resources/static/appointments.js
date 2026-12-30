@@ -108,14 +108,16 @@ function renderAppointments(appts, isStaffView) {
         else if (appt.status === "CANCELLED") statusColor = "var(--brick)";
         else if (appt.status === "COMPLETED") statusColor = "var(--brand)";
 
-        const nameDisplay = isStaffView ? `Patient ID: ${appt.patientId}` : `Dr. ${appt.doctorName}`;
+        const rawDocName = appt.doctorName || 'Assigned Doctor';
+        const docDisplay = rawDocName.startsWith('Dr.') ? rawDocName : `Dr. ${rawDocName}`;
+        const nameDisplay = isStaffView ? `Patient ID: ${appt.patientId}` : docDisplay;
 
         const apptId = appt.appointmentId || appt.id;
         card.innerHTML = `
             <div class="appt-info">
-                <div style="font-weight:600; font-size:15px;">${nameDisplay}</div>
+                <div style="font-weight:600; font-size:15px;">${escapeHtml(nameDisplay)}</div>
                 <div style="font-size:13px; color:var(--muted); margin-top:4px;">
-                    📅 ${formatDate(appt.appointmentDate)} at ${appt.appointmentTime}
+                    📅 ${escapeHtml(appt.appointmentDate || '—')} at ${escapeHtml(appt.appointmentTime || '—')}
                 </div>
                 <div style="font-size:13px; margin-top:4px;">
                     Status: <strong style="color:${statusColor}">${appt.status || 'PENDING'}</strong>
@@ -286,7 +288,11 @@ async function initBookingForm() {
         const docSelect = document.getElementById("doctorId");
         docSelect.innerHTML = `<option value="">Select a doctor…</option>`;
         doctors.forEach(d => {
-            docSelect.innerHTML += `<option value="${d.id}">Dr. ${d.user.firstName} ${d.user.lastName} (${d.department.name})</option>`;
+            const docId = d.doctorId ?? d.id;
+            const rawName = d.fullName || (d.user ? `${d.user.firstName || ''} ${d.user.lastName || ''}`.trim() : `${d.firstName || ''} ${d.lastName || ''}`.trim()) || 'Doctor';
+            const displayName = rawName.startsWith('Dr.') ? rawName : `Dr. ${rawName}`;
+            const dept = d.departmentName || (d.department ? d.department.name : '') || d.specialization || 'General';
+            docSelect.innerHTML += `<option value="${docId}">${escapeHtml(displayName)} (${escapeHtml(dept)})</option>`;
         });
     } catch (e) {
         console.warn("Could not load doctors", e);
@@ -315,19 +321,21 @@ async function initBookingForm() {
             btn.disabled = true;
             btn.textContent = "Booking...";
 
+            const currentUser = Api.getCurrentUser();
+            const patientId = Number(currentUser.patientId || currentUser.userId || currentUser.id);
             await AppointmentApi.bookAppointment({
-                patientId: Api.getCurrentUser().patientId,
-                doctorId: doctorId,
+                patientId: patientId,
+                doctorId: Number(doctorId),
                 appointmentDate: apptDate,
-                appointmentTime: apptTime + ":00",
-                reason: reason
+                appointmentTime: apptTime.length === 5 ? apptTime + ":00" : apptTime,
+                reasonForVisit: reason
             });
 
             alert("Appointment booked successfully!");
             document.getElementById("bookAppointmentForm").reset();
             document.getElementById("timeSlotsContainer").innerHTML = `<span style="font-size: 13px; color: var(--muted);">Select a doctor and date to see times.</span>`;
             document.getElementById("selectedTime").value = "";
-            loadPatientAppointments(Api.getCurrentUser().patientId);
+            loadPatientAppointments(patientId);
         } catch(err) {
             alert(err.message);
         } finally {

@@ -899,6 +899,7 @@
     };
 
     let userId = null;
+    let currentPatientId = null;
 
     document.addEventListener('DOMContentLoaded', async () => {
       if(localStorage.getItem('userRole') !== 'PATIENT') {
@@ -925,7 +926,8 @@
     async function fetchUserInfo() {
         try {
             const profile = await Api.getUserProfile();
-            const formattedId = profile.medicalRefNo || ("PAT" + String(profile.patientId || profile.userId).padStart(3, '0'));
+            currentPatientId = profile.patientId || profile.userId;
+            const formattedId = profile.medicalRefNo || ("PAT" + String(currentPatientId).padStart(3, '0'));
             
             document.getElementById('patient-id-display').textContent = "ID: " + formattedId;
             document.getElementById('user-name-display').textContent = `${profile.firstName || ''} ${profile.lastName || ''}`.trim() || 'Patient';
@@ -1086,14 +1088,25 @@
       }
     }
 
+    function resolveActivePatientId() {
+        if (currentPatientId && !isNaN(Number(currentPatientId))) {
+            return Number(currentPatientId);
+        }
+        try {
+            const stored = JSON.parse(localStorage.getItem('healthcare_auth_user') || '{}');
+            const id = stored.patientId || stored.userId || stored.id;
+            if (id && !isNaN(Number(id))) return Number(id);
+        } catch (_) {}
+        const fallback = parseInt(userId, 10);
+        return isNaN(fallback) ? null : fallback;
+    }
+
     async function loadAppointments() {
         try {
-            let pId = parseInt(userId);
-            const textId = document.getElementById('patient-id-display').textContent;
-            if (textId && textId.includes('PAT')) {
-                pId = parseInt(textId.replace(/\D/g, ''));
+            const pId = resolveActivePatientId();
+            if (!pId) {
+                throw new Error("Patient ID not found.");
             }
-            
             const res = await fetch('/api/appointments/patient/' + pId, { headers: API_HEADERS });
             let dashAptHTML = '';
             const tbody = document.querySelector('#appointments-table tbody');
@@ -1300,12 +1313,8 @@
       }
     }
     function openCreateTicketModal() {
-      let patientId = parseInt(userId);
-      const textId = document.getElementById('patient-id-display').textContent;
-      if (textId && textId.includes('PAT')) {
-          patientId = parseInt(textId.replace(/\D/g, ''));
-      }
-      document.getElementById('t-patient-id').value = patientId;
+      const patientId = resolveActivePatientId();
+      document.getElementById('t-patient-id').value = patientId ?? '';
       document.getElementById('ticket-modal').classList.add('active');
     }
 
@@ -1351,7 +1360,7 @@
             try {
               await fetch(`/api/tickets/${createdTicket.ticketId}/attachments`, {
                 method: 'POST',
-                headers: { 'X-User-Id': localStorage.getItem('userToken') }, 
+                headers: { 'X-User-Id': String(resolveActivePatientId() || localStorage.getItem('healthcare_user_id') || localStorage.getItem('userToken') || '') }, 
                 body: formData
               });
             } catch(uploadErr) {
@@ -1367,7 +1376,14 @@
         } else {
           const errData = await res.text();
           console.error(errData);
-          alert('Failed to create request.');
+          let errMsg = 'Failed to create request.';
+          try {
+            const parsed = JSON.parse(errData);
+            errMsg = parsed.message || parsed.error || errMsg;
+          } catch (_) {
+            if (errData) errMsg = errData;
+          }
+          alert(errMsg);
         }
       } catch(e) {
         console.error(e);
@@ -1376,12 +1392,8 @@
     }
 
     async function openAppointmentModal() {
-      let patientId = parseInt(userId);
-      const textId = document.getElementById('patient-id-display').textContent;
-      if (textId && textId.includes('PAT')) {
-          patientId = parseInt(textId.replace(/\D/g, ''));
-      }
-      document.getElementById('a-patient-id').value = patientId;
+      const patientId = resolveActivePatientId();
+      document.getElementById('a-patient-id').value = patientId ?? '';
 
       try {
         const resDept = await fetch('/api/departments', { headers: API_HEADERS });
@@ -1452,7 +1464,14 @@
         } else {
           const err = await res.text();
           console.error(err);
-          alert('Failed to book appointment.');
+          let errMsg = 'Failed to book appointment.';
+          try {
+            const parsed = JSON.parse(err);
+            errMsg = parsed.message || parsed.error || errMsg;
+          } catch (_) {
+            if (err) errMsg = err;
+          }
+          alert(errMsg);
         }
       } catch(e) {
         console.error(e);
